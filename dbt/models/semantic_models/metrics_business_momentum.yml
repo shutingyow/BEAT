@@ -1,0 +1,63 @@
+# Business momentum metrics (Phase 1).
+# Money metrics in SGD millions (deposits/AUM sourced in billions are
+# converted to millions), summable across leaf countries. customers_total is
+# a count in native units. All values are reported YTD snapshots.
+
+version: 2
+
+metrics:
+  - name: deposits_total
+    label: Total deposits (SGD m, reported snapshot)
+    type: simple
+    type_params:
+      measure: value_sgd_m_sum
+    filter: |
+      {{ Dimension('observation__metric_key') }} = 'deposits_total'
+      and {{ Dimension('observation__scenario') }} = 'actual'
+      and {{ Dimension('observation__period_type') }} = 'ytd'
+      and {{ Dimension('observation__country_code') }} != 'GROUP'
+
+  - name: deposits_casa
+    label: CASA deposits (SGD m, reported snapshot)
+    type: simple
+    type_params:
+      measure: value_sgd_m_sum
+    filter: |
+      {{ Dimension('observation__metric_key') }} = 'deposits_casa'
+      and {{ Dimension('observation__scenario') }} = 'actual'
+      and {{ Dimension('observation__period_type') }} = 'ytd'
+      and {{ Dimension('observation__country_code') }} != 'GROUP'
+
+  - name: aum_total
+    label: Total AUM (SGD m, reported snapshot)
+    type: simple
+    type_params:
+      measure: value_sgd_m_sum
+    filter: |
+      {{ Dimension('observation__metric_key') }} = 'aum_total'
+      and {{ Dimension('observation__scenario') }} = 'actual'
+      and {{ Dimension('observation__period_type') }} = 'ytd'
+      and {{ Dimension('observation__country_code') }} != 'GROUP'
+
+  - name: cards_net_fees
+    label: Cards net fees (SGD m, reported YTD)
+    type: simple
+    type_params:
+      measure: value_sgd_m_sum
+    filter: |
+      {{ Dimension('observation__metric_key') }} = 'cards_net_fees'
+      and {{ Dimension('observation__scenario') }} = 'actual'
+      and {{ Dimension('observation__period_type') }} = 'ytd'
+      and {{ Dimension('observation__country_code') }} != 'GROUP'
+
+  - name: customers_total
+    label: Total customers (count, reported snapshot)
+    description: Customer count in native units (not currency-convertible).
+    type: simple
+    type_params:
+      measure: value_native_sum
+    filter: |
+      {{ Dimension('observation__metric_key') }} = 'customers_total'
+      and {{ Dimension('observation__scenario') }} = 'actual'
+      and {{ Dimension('observation__period_type') }} = 'ytd'
+      and {{ Dimension('observation__country_code') }} != 'GROUP'

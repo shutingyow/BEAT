@@ -1,0 +1,136 @@
+version: 2
+
+models:
+  - name: fct_financial_metric_observation
+    description: >
+      Canonical metric observation fact — the model the dbt Semantic Layer
+      binds to. One row per country × segment × client group × wealth scope ×
+      period × scenario × metric. YTD rows are source-reported snapshots
+      (never derived by summing months, never summed across periods).
+    columns:
+      - name: observation_key
+        description: Surrogate key over the full observation grain.
+        data_tests:
+          - unique
+          - not_null
+      - name: country_code
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ["MY", "SG", "TH", "ID", "VN", "GROUP"]
+          - relationships:
+              to: ref('dim_country')
+              field: country_code
+      - name: segment
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ["pfs", "private_banking", "group"]
+      - name: client_group
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ["all", "acg", "eacg", "hnw"]
+      - name: period_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ["month", "ytd"]
+      - name: scenario
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ["actual", "budget", "prior_ytd"]
+      - name: metric_key
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_metric')
+              field: metric_key
+      - name: provenance_class
+        description: authoritative | stub | derived — must always be disclosed downstream.
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ["authoritative", "stub", "derived"]
+      - name: as_of
+        data_tests:
+          - not_null
+      - name: extracted_at
+        data_tests:
+          - not_null
+
+  - name: dim_country
+    columns:
+      - name: country_code
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_client_group
+    columns:
+      - name: client_group
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_scenario
+    columns:
+      - name: scenario
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_metric
+    columns:
+      - name: metric_key
+        data_tests:
+          - unique
+          - not_null
+
+  - name: metricflow_time_spine
+    description: Daily time spine required by MetricFlow.
+    time_spine:
+      standard_granularity_column: date_day
+    columns:
+      - name: date_day
+        granularity: day
+        data_tests:
+          - unique
+          - not_null
+
+  - name: mart_business_shape
+    description: >
+      Income-statement view (income, expenses, operating profit, credit costs,
+      net profit, CIR) with actual/budget/prior side by side. cir_pct is a
+      reported ratio — never sum or average it across scopes.
+
+  - name: mart_business_momentum
+    description: >
+      Balances, AUM, cards fees and customer counts with actual/budget side
+      by side.
+
+  - name: mart_performance_vs_plan
+    description: >
+      Actual vs budget with variance_amount, variance_pct and
+      plan_attainment_pct for every metric that has both scenarios.
+    columns:
+      - name: variance_amount
+        data_tests:
+          - not_null
+      - name: provenance_class
+        data_tests:
+          - not_null
+
+  - name: mart_data_freshness
+    description: >
+      Freshness and stub-coverage rollup per country × segment × domain.
+      Anything with stub_observation_count > 0 must be disclosed as
+      illustrative in agent responses.
+    columns:
+      - name: observation_count
+        data_tests:
+          - not_null
+      - name: stub_coverage_pct
+        data_tests:
+          - not_null

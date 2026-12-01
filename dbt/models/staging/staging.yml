@@ -1,0 +1,95 @@
+version: 2
+
+models:
+  - name: stg_convex__facts
+    description: >
+      Typed, renamed copy of raw_convex.facts. One row per Convex fact
+      document (one metric observation per scope × period × scenario).
+    columns:
+      - name: convex_id
+        data_tests:
+          - unique
+          - not_null
+      - name: country_code
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ["MY", "SG", "TH", "ID", "VN", "GROUP"]
+      - name: segment
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ["pfs", "private_banking", "group"]
+      - name: client_group
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ["all", "acg", "eacg", "hnw"]
+      - name: period_key
+        data_tests:
+          - not_null
+      - name: period_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ["month", "ytd"]
+      - name: scenario
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ["actual", "budget", "prior_ytd"]
+      - name: metric_key
+        data_tests:
+          - not_null
+      - name: value
+        data_tests:
+          - not_null
+      - name: wealth_channel
+        data_tests:
+          - accepted_values:
+              values: ["gpb", "gpfs"]
+      - name: wealth_unit
+        data_tests:
+          - accepted_values:
+              values: ["pb", "pcg", "acg", "eacg", "all"]
+      - name: currency
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ["MYR", "SGD", "THB", "IDR", "VND"]
+      - name: as_of
+        data_tests:
+          - not_null
+      - name: freshness_class
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ["authoritative", "stub", "derived"]
+
+  - name: stg_convex__metric_definitions
+    description: Typed, renamed copy of raw_convex.metric_definitions.
+    columns:
+      - name: metric_key
+        data_tests:
+          - unique
+          - not_null
+      - name: label
+        data_tests:
+          - not_null
+      - name: domain
+        data_tests:
+          - not_null
+          - accepted_values:
+              values:
+                - business_shape
+                - business_momentum
+                - wealth
+                - deposit_nim
+                - casa_product_rates
+                - loan_nim
+                - credit_costs
+      - name: unit
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ["lcy_m", "lcy_b", "sgd_m", "sgd_b", "pct", "bps", "count", "ratio"]

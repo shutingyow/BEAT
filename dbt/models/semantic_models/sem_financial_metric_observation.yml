@@ -1,0 +1,107 @@
+# Semantic model for the canonical metric observation fact.
+#
+# Spec version assumption: current MetricFlow spec (semantic_models + metrics
+# top-level keys) as used by dbt Core 1.9+ and the dbt Cloud "Latest" release
+# track — the spec active for new dbt Cloud trials. The time spine is declared
+# via the `time_spine` model config in models/marts/marts.yml.
+#
+# Aggregation rules encoded here:
+#   * Money metrics aggregate the SGD-million measure so that GROUP rollups
+#     are computed by summing LEAF countries (filters exclude GROUP-coded
+#     rows to avoid double counting).
+#   * Ratio metrics (cir_pct) are source-reported snapshots: they are exposed
+#     for single-scope reads only and must never be averaged or summed
+#     across countries/periods. Recompute ratios from components instead.
+#   * YTD values are source-reported YTD snapshots — never sum across period
+#     months.
+
+version: 2
+
+semantic_models:
+  - name: financial_metric_observation
+    description: >
+      One row per metric observation (country × segment × client group ×
+      wealth scope × period × scenario × metric). YTD rows are reported
+      snapshots; provenance_class discloses authoritative vs stub vs derived.
+    model: ref('fct_financial_metric_observation')
+    defaults:
+      agg_time_dimension: period_month
+
+    entities:
+      - name: observation
+        type: primary
+        expr: observation_key
+      - name: metric
+        type: foreign
+        expr: metric_key
+      - name: country
+        type: foreign
+        expr: country_code
+
+    dimensions:
+      - name: period_month
+        description: Reporting month (first day of period_key month).
+        type: time
+        expr: period_start_date
+        type_params:
+          time_granularity: month
+      - name: as_of
+        description: Source-reported as-of date of the observation.
+        type: time
+        expr: as_of
+        type_params:
+          time_granularity: day
+      - name: country_code
+        type: categorical
+      - name: segment
+        type: categorical
+      - name: client_group
+        type: categorical
+      - name: wealth_channel
+        type: categorical
+      - name: wealth_unit
+        type: categorical
+      - name: period_type
+        description: month | ytd. YTD rows are reported snapshots (non-additive over time).
+        type: categorical
+      - name: scenario
+        type: categorical
+      - name: currency
+        type: categorical
+      - name: provenance_class
+        description: >
+          authoritative | stub | derived. Agent responses must disclose when
+          any contributing row is not authoritative.
+        type: categorical
+      - name: metric_key
+        type: categorical
+      - name: domain
+        type: categorical
+      - name: unit
+        type: categorical
+
+    measures:
+      - name: value_sgd_m_sum
+        description: >
+          Sum of SGD-million values (money metrics only; null for
+          pct/bps/count/ratio rows). Additive across leaf countries.
+        agg: sum
+        expr: value_sgd_m
+      - name: value_native_sum
+        description: >
+          Sum of native values. Only additive within a single currency scope;
+          used for counts and single-scope ratio reads.
+        agg: sum
+        expr: value_native
+      - name: observation_count
+        description: Number of observation rows.
+        agg: sum
+        expr: "1"
+      - name: stub_observation_count
+        description: Number of observation rows classified as stub.
+        agg: sum
+        expr: "case when provenance_class = 'stub' then 1 else 0 end"
+      - name: non_authoritative_observation_count
+        description: Number of rows that are stub or derived.
+        agg: sum
+        expr: "case when provenance_class in ('stub', 'derived') then 1 else 0 end"

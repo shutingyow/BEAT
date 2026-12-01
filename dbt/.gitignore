@@ -1,0 +1,9 @@
+target/
+dbt_packages/
+logs/
+package-lock.yml
+
+# Local credentials — only profiles.yml.example is committed
+profiles.yml
+.user.yml
+.env

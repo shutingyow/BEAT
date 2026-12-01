@@ -1,0 +1,38 @@
+{
+  "name": "pulse",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "telegram:poll": "node --env-file=.env.local scripts/telegram-poll.mjs",
+    "convex:dev": "npx convex dev",
+    "convex:seed:my-pfs": "npx convex run seed/pfsMalaysia:seedPfsMalaysia",
+    "convex:seed:gpb-stubs": "npx convex run seed/gpbStubs:seedGpbStubs",
+    "convex:seed:asean-stubs": "npx convex run seed/aseanStubs:seedAseanStubs",
+    "convex:seed:asean-proxy": "npx convex run seed/aseanProxy:seedAseanProxy",
+    "convex:seed:all": "npm run convex:seed:my-pfs && npm run convex:seed:gpb-stubs && npm run convex:seed:asean-stubs && npm run convex:seed:asean-proxy",
+    "convex:seed:all:prod": "npx convex run --prod seed/pfsMalaysia:seedPfsMalaysia && npx convex run --prod seed/gpbStubs:seedGpbStubs && npx convex run --prod seed/aseanStubs:seedAseanStubs && npx convex run --prod seed/aseanProxy:seedAseanProxy"
+  },
+  "dependencies": {
+    "convex": "^1.41.0",
+    "next": "16.2.7",
+    "openai": "^6.42.0",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "recharts": "^3.8.1",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.2.7",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
+}

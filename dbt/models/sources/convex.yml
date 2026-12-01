@@ -1,0 +1,71 @@
+version: 2
+
+sources:
+  - name: raw_convex
+    description: >
+      Raw landing zone for data synced out of Convex by
+      scripts/sync-convex-to-neon. Full-refresh bootstrap loads; each row
+      carries extraction metadata (extraction_run_id, extracted_at) and a
+      freshness_class computed at sync time (authoritative | stub | derived).
+    schema: raw_convex
+    freshness:
+      warn_after: { count: 7, period: day }
+      error_after: { count: 30, period: day }
+    loaded_at_field: extracted_at
+    tables:
+      - name: facts
+        description: >
+          One row per Convex `facts` document: a single metric observation for
+          a (country, segment, client group, wealth channel/unit, period,
+          scenario, metric) scope. YTD rows are source-reported snapshots and
+          must never be summed across periods.
+        columns:
+          - name: convex_id
+            description: Convex document _id.
+            data_tests:
+              - unique
+              - not_null
+          - name: country_code
+          - name: segment
+          - name: client_group
+          - name: period_key
+            description: "'YYYY-MM' month key."
+          - name: period_type
+            description: month | ytd.
+          - name: scenario
+            description: actual | budget | prior_ytd.
+          - name: metric_key
+          - name: value
+          - name: wealth_channel
+          - name: wealth_unit
+          - name: fee_type
+          - name: product_line
+          - name: currency
+          - name: as_of
+            description: Source-reported as-of date (ISO string in Convex).
+          - name: updated_at_ms
+            description: Convex updatedAt epoch millis.
+          - name: extraction_run_id
+          - name: extracted_at
+          - name: source_as_of
+          - name: freshness_class
+            description: authoritative | stub | derived (computed at sync time).
+      - name: metric_definitions
+        description: One row per Convex `metricDefinitions` document.
+        columns:
+          - name: convex_id
+            data_tests:
+              - unique
+              - not_null
+          - name: metric_key
+            data_tests:
+              - unique
+              - not_null
+          - name: label
+          - name: domain
+          - name: unit
+          - name: sort_order
+          - name: metadata
+            description: JSONB copy of the Convex metadata record.
+          - name: extraction_run_id
+          - name: extracted_at

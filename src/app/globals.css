@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+:root {
+  --brand-blue: #1D4E89;
+  --brand-red: #D1495B;
+  --brand-white: #ffffff;
+
+  --background: #f4f7fa;
+  --foreground: #1a2b3c;
+  --surface: #ffffff;
+  --muted: #5c6b7a;
+  --border: #d9e2ec;
+  --accent-soft: #e8f2fa;
+}
+
+@theme inline {
+  --color-brand-blue: var(--brand-blue);
+  --color-brand-red: var(--brand-red);
+  --color-brand-white: var(--brand-white);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-accent-soft: var(--accent-soft);
+  --font-sans: var(--font-source-sans);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-source-sans), "Segoe UI", system-ui, -apple-system,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--brand-blue) 20%, transparent);
+}
+
+.pulse-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 4%);
+}
+
+.pulse-section-title {
+  color: var(--brand-blue);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}

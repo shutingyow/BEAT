@@ -1,0 +1,95 @@
+# Plan-variance metrics (Phase 1).
+# Budget counterparts plus derived variance / plan attainment for the
+# headline money metrics. Extend the same pattern per metric as needed.
+# For cost-type metrics a negative variance is favourable — interpretation
+# is left to the consumer.
+
+version: 2
+
+metrics:
+  - name: income_total_budget
+    label: Total income budget (SGD m, reported YTD)
+    type: simple
+    type_params:
+      measure: value_sgd_m_sum
+    filter: |
+      {{ Dimension('observation__metric_key') }} = 'income_total'
+      and {{ Dimension('observation__scenario') }} = 'budget'
+      and {{ Dimension('observation__period_type') }} = 'ytd'
+      and {{ Dimension('observation__country_code') }} != 'GROUP'
+
+  - name: income_total_variance
+    label: Total income variance vs plan (SGD m)
+    type: derived
+    type_params:
+      expr: income_total - income_total_budget
+      metrics:
+        - name: income_total
+        - name: income_total_budget
+
+  - name: income_total_plan_attainment_pct
+    label: Total income plan attainment (%)
+    type: derived
+    type_params:
+      expr: income_total / nullif(income_total_budget, 0) * 100
+      metrics:
+        - name: income_total
+        - name: income_total_budget
+
+  - name: net_profit_budget
+    label: Net profit budget (SGD m, reported YTD)
+    type: simple
+    type_params:
+      measure: value_sgd_m_sum
+    filter: |
+      {{ Dimension('observation__metric_key') }} = 'net_profit'
+      and {{ Dimension('observation__scenario') }} = 'budget'
+      and {{ Dimension('observation__period_type') }} = 'ytd'
+      and {{ Dimension('observation__country_code') }} != 'GROUP'
+
+  - name: net_profit_variance
+    label: Net profit variance vs plan (SGD m)
+    type: derived
+    type_params:
+      expr: net_profit - net_profit_budget
+      metrics:
+        - name: net_profit
+        - name: net_profit_budget
+
+  - name: net_profit_plan_attainment_pct
+    label: Net profit plan attainment (%)
+    type: derived
+    type_params:
+      expr: net_profit / nullif(net_profit_budget, 0) * 100
+      metrics:
+        - name: net_profit
+        - name: net_profit_budget
+
+  - name: deposits_total_budget
+    label: Total deposits budget (SGD m, reported snapshot)
+    type: simple
+    type_params:
+      measure: value_sgd_m_sum
+    filter: |
+      {{ Dimension('observation__metric_key') }} = 'deposits_total'
+      and {{ Dimension('observation__scenario') }} = 'budget'
+      and {{ Dimension('observation__period_type') }} = 'ytd'
+      and {{ Dimension('observation__country_code') }} != 'GROUP'
+
+  - name: deposits_total_variance
+    label: Total deposits variance vs plan (SGD m)
+    type: derived
+    type_params:
+      expr: deposits_total - deposits_total_budget
+      metrics:
+        - name: deposits_total
+        - name: deposits_total_budget
+
+  - name: deposits_total_plan_attainment_pct
+    label: Total deposits plan attainment (%)
+    type: derived
+    type_params:
+      expr: deposits_total / nullif(deposits_total_budget, 0) * 100
+      metrics:
+        - name: deposits_total
+        - name: deposits_total_budget

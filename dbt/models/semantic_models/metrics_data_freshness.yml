@@ -1,0 +1,33 @@
+# Data freshness / stub-coverage metrics (Phase 1).
+# Anything answered from rows where stub_observation_count > 0 must be
+# disclosed as illustrative (stub), not authoritative, in agent responses.
+
+version: 2
+
+metrics:
+  - name: observation_count
+    label: Metric observation count
+    type: simple
+    type_params:
+      measure: observation_count
+
+  - name: stub_observation_count
+    label: Stub observation count
+    type: simple
+    type_params:
+      measure: stub_observation_count
+
+  - name: non_authoritative_observation_count
+    label: Non-authoritative observation count (stub + derived)
+    type: simple
+    type_params:
+      measure: non_authoritative_observation_count
+
+  - name: stub_coverage_pct
+    label: Stub coverage (% of observations)
+    type: derived
+    type_params:
+      expr: stub_observation_count / nullif(observation_count, 0) * 100
+      metrics:
+        - name: stub_observation_count
+        - name: observation_count

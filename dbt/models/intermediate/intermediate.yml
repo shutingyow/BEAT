@@ -1,0 +1,36 @@
+version: 2
+
+models:
+  - name: int_facts_enriched
+    description: >
+      Facts joined to metric definitions and FX rates. Adds observation_key
+      (grain surrogate), period dates, SGD-million conversion for money
+      metrics, and provenance classification. Reported YTD snapshots are
+      preserved verbatim — never derived by summing months.
+    columns:
+      - name: observation_key
+        description: Surrogate key over the full observation grain.
+        data_tests:
+          - unique
+          - not_null
+      - name: metric_label
+        data_tests:
+          - not_null
+      - name: domain
+        data_tests:
+          - not_null
+      - name: unit
+        data_tests:
+          - not_null
+      - name: provenance_class
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ["authoritative", "stub", "derived"]
+      - name: as_of
+        data_tests:
+          - not_null
+      - name: value_sgd_m
+        description: >
+          Value in SGD millions. Populated only for money metrics
+          (lcy_m/lcy_b/sgd_m/sgd_b); null for pct/bps/count/ratio.

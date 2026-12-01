@@ -1,0 +1,20 @@
+# Copy to ~/.dbt/profiles.yml (or set DBT_PROFILES_DIR) and fill in your Neon
+# credentials. NEVER commit a real profiles.yml — dbt/.gitignore excludes it.
+#
+# Neon connection string looks like:
+#   postgresql://<user>:<password>@<endpoint>.neon.tech/<database>?sslmode=require
+# Split it into the fields below (Neon requires SSL).
+
+pulse_neon:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('NEON_HOST') }}" # e.g. ep-xxxx-xxxx.ap-southeast-1.aws.neon.tech
+      user: "{{ env_var('NEON_USER') }}"
+      password: "{{ env_var('NEON_PASSWORD') }}"
+      port: 5432
+      dbname: "{{ env_var('NEON_DATABASE', 'pulse') }}"
+      schema: analytics
+      threads: 4
+      sslmode: require

@@ -1,0 +1,20 @@
+version: 2
+
+seeds:
+  - name: fx_rates_to_sgd
+    description: >
+      Static demo FX rates for GROUP SGD aggregation. Mirrors
+      src/config/fx-rates.ts — production should source live rates from
+      treasury/market data and version them by as_of date.
+    columns:
+      - name: currency_code
+        description: ISO currency code of the source currency.
+        data_tests:
+          - unique
+          - not_null
+          - accepted_values:
+              values: ["MYR", "SGD", "THB", "IDR", "VND"]
+      - name: rate_to_sgd
+        description: Multiplier converting one unit of source currency to SGD.
+        data_tests:
+          - not_null

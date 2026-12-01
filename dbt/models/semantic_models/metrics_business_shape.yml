@@ -1,0 +1,51 @@
+# Business shape metrics (Phase 1).
+# All money metrics use the SGD-million measure and exclude GROUP-coded rows:
+# GROUP rollups are computed by summing leaf countries. Query grouped by
+# country_code for per-market views. Values are reported YTD snapshots.
+
+version: 2
+
+metrics:
+  - name: income_total
+    label: Total income (SGD m, reported YTD)
+    description: >
+      Total income, SGD millions, actual scenario, reported YTD snapshot.
+      Summable across leaf countries; never sum across period months.
+    type: simple
+    type_params:
+      measure: value_sgd_m_sum
+    filter: |
+      {{ Dimension('observation__metric_key') }} = 'income_total'
+      and {{ Dimension('observation__scenario') }} = 'actual'
+      and {{ Dimension('observation__period_type') }} = 'ytd'
+      and {{ Dimension('observation__country_code') }} != 'GROUP'
+
+  - name: net_profit
+    label: Net profit (SGD m, reported YTD)
+    description: >
+      Net profit, SGD millions, actual scenario, reported YTD snapshot.
+      Summable across leaf countries; never sum across period months.
+    type: simple
+    type_params:
+      measure: value_sgd_m_sum
+    filter: |
+      {{ Dimension('observation__metric_key') }} = 'net_profit'
+      and {{ Dimension('observation__scenario') }} = 'actual'
+      and {{ Dimension('observation__period_type') }} = 'ytd'
+      and {{ Dimension('observation__country_code') }} != 'GROUP'
+
+  - name: cir_pct
+    label: Cost-to-income ratio (%, reported snapshot — NON-ADDITIVE)
+    description: >
+      Cost-to-income ratio as REPORTED by the source for a single country ×
+      period. Non-additive: only valid when queried for one country and one
+      period at a time. Never sum or average across countries or periods —
+      a true group CIR must be recomputed from expenses / income components.
+    type: simple
+    type_params:
+      measure: value_native_sum
+    filter: |
+      {{ Dimension('observation__metric_key') }} = 'cir_pct'
+      and {{ Dimension('observation__scenario') }} = 'actual'
+      and {{ Dimension('observation__period_type') }} = 'ytd'
+      and {{ Dimension('observation__country_code') }} != 'GROUP'
