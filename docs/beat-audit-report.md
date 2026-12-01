@@ -1,4 +1,4 @@
-# PULSE Comprehensive Audit Report
+# BEAT Comprehensive Audit Report
 
 > **Public demo note:** Internal engineering audit of a synthetic-data demo. Persona names, segment labels (PFS, GPB, GPFS, ACG, EACG) and "authoritative/stub" wording are demo taxonomy only. See [public-demo-disclaimer.md](public-demo-disclaimer.md).
 
@@ -174,7 +174,7 @@ Non-MY EACG asks get **country-level `all` book masquerading as EACG** via fallb
 | `CONVEX_URL` / `NEXT_PUBLIC_CONVEX_URL` | Yes | Queries throw if missing |
 | `NEXT_PUBLIC_APP_URL` | Yes for mobile dashboard links | ngrok in dev |
 | `TELEGRAM_BOT_TOKEN` | Yes (Telegram channel) | Also fallback dashboard HMAC secret |
-| `PULSE_DASHBOARD_SECRET` | Recommended prod | Else falls back to bot token / OpenAI key |
+| `BEAT_DASHBOARD_SECRET` | Recommended prod | Else falls back to bot token / OpenAI key |
 | Convex seed on deploy | **Manual** | `npm run convex:seed:all` — not in CI/build |
 | Convex crons | Needs `convex deploy` | 30-day audit purge |
 | Vercel ↔ Convex sync | **Both env vars must target same deployment** | Build ✅; no automated Convex deploy in `vercel.json` |

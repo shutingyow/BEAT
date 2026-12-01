@@ -43,14 +43,14 @@ body {
   background: color-mix(in srgb, var(--brand-blue) 20%, transparent);
 }
 
-.pulse-card {
+.beat-card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 0.75rem;
   box-shadow: 0 1px 3px rgb(0 0 0 / 4%);
 }
 
-.pulse-section-title {
+.beat-section-title {
   color: var(--brand-blue);
   font-weight: 600;
   letter-spacing: 0.02em;

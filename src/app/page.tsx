@@ -1,4 +1,4 @@
-import PulseHeader from "@/components/dashboard/PulseHeader";
+import BeatHeader from "@/components/dashboard/BeatHeader";
 import { PERSONAS } from "@/config/personas";
 import Link from "next/link";
 
@@ -7,7 +7,7 @@ const personaList = Object.values(PERSONAS);
 export default function Home() {
   return (
     <div className="flex min-h-full flex-col">
-      <PulseHeader />
+      <BeatHeader />
 
       <main className="flex-1">
         <section className="border-b border-border bg-brand-blue text-brand-white">
@@ -16,10 +16,10 @@ export default function Home() {
               Apex ASEAN Retail
             </p>
             <h1 className="mt-4 max-w-3xl text-4xl font-bold leading-tight sm:text-5xl">
-              Personalised Leadership Smart Explorer
+              Banking Executive Assistant on Telegram
             </h1>
             <p className="mt-5 max-w-2xl text-lg leading-relaxed text-white/90">
-              PULSE delivers executive-ready performance intelligence through
+              BEAT delivers executive-ready performance intelligence through
               Telegram — tailored to each leader&apos;s lens across ASEAN
               retail banking.
             </p>
@@ -43,7 +43,7 @@ export default function Home() {
 
         <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
           <div className="mb-8">
-            <h2 className="pulse-section-title text-2xl">Executive personas</h2>
+            <h2 className="beat-section-title text-2xl">Executive personas</h2>
             <p className="mt-2 max-w-2xl text-muted">
               Each leader receives a curated view of ASEAN retail data. Switch
               personas in Telegram with{" "}
@@ -56,7 +56,7 @@ export default function Home() {
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {personaList.map((persona) => (
-              <article key={persona.id} className="pulse-card p-5 sm:p-6">
+              <article key={persona.id} className="beat-card p-5 sm:p-6">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wide text-brand-blue">
@@ -80,9 +80,9 @@ export default function Home() {
 
         <section className="border-t border-border bg-surface">
           <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-            <div className="pulse-card grid gap-6 p-6 sm:grid-cols-2 sm:p-8">
+            <div className="beat-card grid gap-6 p-6 sm:grid-cols-2 sm:p-8">
               <div>
-                <h2 className="pulse-section-title text-xl">
+                <h2 className="beat-section-title text-xl">
                   Telegram integration
                 </h2>
                 <p className="mt-3 text-sm leading-relaxed text-muted">
@@ -111,7 +111,7 @@ export default function Home() {
       </main>
 
       <footer className="border-t border-border py-6 text-center text-xs text-muted">
-        PULSE prototype · Apex ASEAN Retail · For executive demonstration only
+        BEAT prototype · Apex ASEAN Retail · For executive demonstration only
       </footer>
     </div>
   );

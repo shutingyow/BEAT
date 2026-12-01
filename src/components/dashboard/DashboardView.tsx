@@ -1,7 +1,7 @@
 import ChartPanel from "@/components/dashboard/ChartPanel";
 import DataTable from "@/components/dashboard/DataTable";
 import MetricCard from "@/components/dashboard/MetricCard";
-import PulseHeader from "@/components/dashboard/PulseHeader";
+import BeatHeader from "@/components/dashboard/BeatHeader";
 import { PERSONAS } from "@/config/personas";
 import { formatMetricKeys, getFreshnessLabel } from "@/lib/audit/report-catalog";
 import type { DashboardPayload } from "@/lib/data/types";
@@ -14,9 +14,9 @@ interface DashboardViewProps {
 export function DashboardExpiredView() {
   return (
     <div className="flex min-h-full flex-col">
-      <PulseHeader />
+      <BeatHeader />
       <main className="mx-auto flex w-full max-w-lg flex-1 flex-col items-center justify-center px-4 py-16 text-center">
-        <div className="pulse-card w-full p-8">
+        <div className="beat-card w-full p-8">
           <p className="text-sm font-semibold uppercase tracking-wide text-brand-red">
             Link unavailable
           </p>
@@ -25,13 +25,13 @@ export function DashboardExpiredView() {
           </h1>
           <p className="mt-3 text-muted">
             Dashboard links are valid for 24 hours. Request a fresh view from
-            PULSE on Telegram.
+            BEAT on Telegram.
           </p>
           <Link
             href="/"
             className="mt-6 inline-flex items-center justify-center rounded-md bg-brand-blue px-5 py-2.5 text-sm font-semibold text-brand-white transition hover:opacity-90"
           >
-            Return to PULSE
+            Return to BEAT
           </Link>
         </div>
       </main>
@@ -61,7 +61,7 @@ export default function DashboardView({ payload }: DashboardViewProps) {
 
   return (
     <div className="flex min-h-full flex-col">
-      <PulseHeader />
+      <BeatHeader />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
         <div className="mb-8">
           <p className="text-sm font-medium text-muted">
@@ -112,7 +112,7 @@ export default function DashboardView({ payload }: DashboardViewProps) {
         )}
 
         {!hasSections && (
-          <section className="pulse-card p-6 text-sm text-muted">
+          <section className="beat-card p-6 text-sm text-muted">
             This dashboard link is valid, but no sections were generated. Request a
             refreshed dashboard with a clearer scope (for example: &quot;Singapore PFS
             performance dashboard&quot;).

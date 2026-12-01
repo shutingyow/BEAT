@@ -1,10 +1,10 @@
-# PULSE
+# BEAT
 
-**Personalised Leadership Smart Explorer** — an AI-powered executive assistant for Apex Retail Banking ASEAN leadership. Ask questions in plain English via **Telegram** and receive concise, data-backed answers with optional mobile dashboard links.
+**Banking Executive Assistant on Telegram** — an AI-powered executive assistant for Apex Retail Banking ASEAN leadership. Ask questions in plain English via **Telegram** and receive concise, data-backed answers with optional mobile dashboard links.
 
 Built for demo and prototype use with synthetic ASEAN retail data across Singapore, Malaysia, Thailand, Indonesia, and Vietnam.
 
-> **Public demo disclaimer:** PULSE is an independent portfolio project. **Apex Retail Banking** is a fictional bank. All people, metrics, segments, and market data are synthetic and not affiliated with any real financial institution. Segment labels such as ACG, EACG, GPB, and GPFS are demo taxonomies (e.g. Affluent, Emerging Affluent, Private Wealth, Mass Affluent Wealth). See [docs/public-demo-disclaimer.md](./docs/public-demo-disclaimer.md).
+> **Public demo disclaimer:** BEAT is an independent portfolio project. **Apex Retail Banking** is a fictional bank. All people, metrics, segments, and market data are synthetic and not affiliated with any real financial institution. Segment labels such as ACG, EACG, GPB, and GPFS are demo taxonomies (e.g. Affluent, Emerging Affluent, Private Wealth, Mass Affluent Wealth). See [docs/public-demo-disclaimer.md](./docs/public-demo-disclaimer.md).
 
 ## Quick start
 
@@ -49,7 +49,7 @@ Telegram / Chat API
        │
        ▼
 ┌──────────────────┐     ┌─────────────────┐
-│  Webhook / Poll  │────▶│  PULSE Agent    │
+│  Webhook / Poll  │────▶│  BEAT Agent    │
 │  + Chat API      │     │  (gpt-4o-mini)  │
 └──────────────────┘     └────────┬────────┘
                                   │ tool calls
@@ -114,7 +114,7 @@ Switch in Telegram with `/persona <name>` (e.g. `/persona sam`).
 | `TELEGRAM_BOT_TOKEN` | Yes (Telegram) | From @BotFather |
 | `NEXT_PUBLIC_APP_URL` | Yes | Public app URL for dashboard links |
 | `TELEGRAM_USER_PERSONA_MAP` | No | JSON map of chat ID → persona |
-| `PULSE_DASHBOARD_SECRET` | No | HMAC secret for dashboard links (defaults to `TELEGRAM_BOT_TOKEN`) |
+| `BEAT_DASHBOARD_SECRET` | No | HMAC secret for dashboard links (defaults to `TELEGRAM_BOT_TOKEN`). The older `PULSE_DASHBOARD_SECRET` name is still read as a fallback. |
 
 ---
 
@@ -143,3 +143,5 @@ Switch in Telegram with `/persona <name>` (e.g. `/persona sam`).
 - OpenAI API (gpt-4o-mini with tool calling)
 - Telegram Bot API
 - Recharts + Tailwind CSS v4
+
+> **Naming note:** BEAT was previously called PULSE. Some deployed infrastructure (Vercel project URL, Telegram demo bot username, dbt/Neon names) may still say `pulse`.

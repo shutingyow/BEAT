@@ -241,7 +241,7 @@ export function resolvePfsGroupSegments(
   return PFS_GROUP_TO_DATA_SEGMENTS[group] ?? null;
 }
 
-/** Per-persona KPI hierarchy — reorder arrays to change what PULSE surfaces first */
+/** Per-persona KPI hierarchy — reorder arrays to change what BEAT surfaces first */
 export const PERSONA_KPI_HIERARCHY: Record<PersonaId, PersonaKpiHierarchy> = {
   group: {
     personaId: "group",

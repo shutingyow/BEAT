@@ -1,6 +1,6 @@
-# PULSE Business Context (editable)
+# BEAT Business Context (editable)
 
-Human-editable companion to `business-context.ts`. Update priorities here first, then mirror changes in the TypeScript config (or ask PULSE to sync them).
+Human-editable companion to `business-context.ts`. Update priorities here first, then mirror changes in the TypeScript config (or ask BEAT to sync them).
 
 ## PFS strategy — two customer groups
 
@@ -40,7 +40,7 @@ Human-editable companion to `business-context.ts`. Update priorities here first,
 
 ## KPI hierarchy by executive
 
-Reorder lists in `PERSONA_KPI_HIERARCHY` in `business-context.ts` to change what PULSE surfaces first.
+Reorder lists in `PERSONA_KPI_HIERARCHY` in `business-context.ts` to change what BEAT surfaces first.
 
 | Persona | Primary KPIs | Strategic focus |
 |---------|--------------|-----------------|
@@ -108,7 +108,7 @@ Reorder lists in `PERSONA_KPI_HIERARCHY` in `business-context.ts` to change what
 | Lending pressure | Segment rate test, delinquency watchlist | Credit |
 | Churn elevated | Privilege retention, RM outreach | Marketing + PB |
 
-## How PULSE uses this
+## How BEAT uses this
 
 1. **System prompt** — `buildBusinessContextPrompt(personaId)` injects priorities, ACG/EAG mapping, KPI order, drivers, and persona-weighted playbooks.
 2. **Tool responses** — `strategicContext.flaggedInsights` ranks metrics that miss plan against persona KPI hierarchy.

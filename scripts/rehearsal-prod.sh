@@ -2,9 +2,9 @@
 # Production rehearsal for Alex demo — hits same backend as Telegram webhook.
 set -euo pipefail
 
-BASE="${PULSE_REHEARSAL_URL:-https://pulse-rho-sand.vercel.app/api/chat}"
+BASE="${BEAT_REHEARSAL_URL:-${PULSE_REHEARSAL_URL:-https://pulse-rho-sand.vercel.app/api/chat}}"
 PERSONA="group"
-OUT="/tmp/pulse-rehearsal-$$"
+OUT="/tmp/beat-rehearsal-$$"
 mkdir -p "$OUT"
 
 ask() {

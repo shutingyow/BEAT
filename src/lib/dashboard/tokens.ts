@@ -20,16 +20,18 @@ interface TokenEnvelope {
 
 function getSigningSecret(): string {
   const secret =
+    process.env.BEAT_DASHBOARD_SECRET ??
+    // Legacy name, still honoured so existing deployments keep working.
     process.env.PULSE_DASHBOARD_SECRET ??
     process.env.TELEGRAM_BOT_TOKEN ??
     process.env.OPENAI_API_KEY;
   if (!secret) {
     if (process.env.NODE_ENV === "production") {
       throw new Error(
-        "Dashboard token signing requires PULSE_DASHBOARD_SECRET, TELEGRAM_BOT_TOKEN, or OPENAI_API_KEY",
+        "Dashboard token signing requires BEAT_DASHBOARD_SECRET, TELEGRAM_BOT_TOKEN, or OPENAI_API_KEY",
       );
     }
-    return "pulse-local-dev-secret";
+    return "beat-local-dev-secret";
   }
   return secret;
 }

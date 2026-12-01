@@ -24,42 +24,42 @@ export interface ConversationMessage {
   content: string;
 }
 
-export interface RunPulseAgentInput {
+export interface RunBeatAgentInput {
   message: string;
   personaId: PersonaId;
   conversationHistory?: ConversationMessage[];
 }
 
-export interface RunPulseAgentResult {
+export interface RunBeatAgentResult {
   text: string;
   dashboardUrl?: string;
   provenance: Provenance[];
   toolCalls: ToolCallAudit[];
 }
 
-export class PulseAgentError extends Error {
+export class BeatAgentError extends Error {
   constructor(message: string) {
     super(message);
-    this.name = "PulseAgentError";
+    this.name = "BeatAgentError";
   }
 }
 
 function getOpenAIClient(): OpenAI {
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) {
-    throw new PulseAgentError(
-      "PULSE is not configured: OPENAI_API_KEY is missing. Add it to .env.local to enable the agent.",
+    throw new BeatAgentError(
+      "BEAT is not configured: OPENAI_API_KEY is missing. Add it to .env.local to enable the agent.",
     );
   }
   return new OpenAI({ apiKey });
 }
 
-export async function runPulseAgent(
-  input: RunPulseAgentInput,
-): Promise<RunPulseAgentResult> {
+export async function runBeatAgent(
+  input: RunBeatAgentInput,
+): Promise<RunBeatAgentResult> {
   const persona = PERSONAS[input.personaId];
   if (!persona) {
-    throw new PulseAgentError(`Unknown persona: ${input.personaId}`);
+    throw new BeatAgentError(`Unknown persona: ${input.personaId}`);
   }
 
   const client = getOpenAIClient();
@@ -88,7 +88,7 @@ export async function runPulseAgent(
 
     const choice = response.choices[0];
     if (!choice?.message) {
-      throw new PulseAgentError("No response from OpenAI.");
+      throw new BeatAgentError("No response from OpenAI.");
     }
 
     const assistantMessage = choice.message;

@@ -5,12 +5,12 @@
  * Usage:
  *   TELEGRAM_BOT_TOKEN=... node scripts/telegram-poll.mjs
  *
- * Requires `npm run dev` running on port 3000 (or set PULSE_API_URL).
+ * Requires `npm run dev` running on port 3000 (or set BEAT_API_URL).
  */
 
 const token = process.env.TELEGRAM_BOT_TOKEN;
 const apiBase =
-  process.env.PULSE_API_URL?.replace(/\/$/, "") ?? "http://localhost:3000";
+  (process.env.BEAT_API_URL ?? process.env.PULSE_API_URL)?.replace(/\/$/, "") ?? "http://localhost:3000";
 
 if (!token) {
   console.error("Set TELEGRAM_BOT_TOKEN in the environment.");
@@ -24,7 +24,7 @@ const tg = (method, body) =>
     body: body ? JSON.stringify(body) : undefined,
   }).then((r) => r.json());
 
-console.log("PULSE Telegram poller");
+console.log("BEAT Telegram poller");
 console.log(`Forwarding updates → ${apiBase}/api/telegram/webhook`);
 console.log("Press Ctrl+C to stop.\n");
 

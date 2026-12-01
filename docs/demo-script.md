@@ -1,4 +1,4 @@
-# PULSE Executive Demo Script
+# BEAT Executive Demo Script
 
 **Duration:** ~15 minutes  
 **Channel:** Telegram (primary) or local chat API  
@@ -8,16 +8,16 @@
 
 ## Before the demo
 
-1. PULSE running: `npm run dev` + `npm run telegram:poll`
+1. BEAT running: `npm run dev` + `npm run telegram:poll`
 2. Bot token and OpenAI key configured in `.env.local`
 3. `NEXT_PUBLIC_APP_URL` set (use ngrok if demoing dashboard links on phone)
-4. Presenter has Telegram open with the PULSE bot
+4. Presenter has Telegram open with the BEAT bot
 
 ---
 
 ## Opening (1 min)
 
-> "PULSE is your personalised leadership intelligence assistant — conversational access to ASEAN retail performance, pricing, and customer insights. Leaders message it on Telegram and get executive summaries with dashboard links for charts."
+> "BEAT is your personalised leadership intelligence assistant — conversational access to ASEAN retail performance, pricing, and customer insights. Leaders message it on Telegram and get executive summaries with dashboard links for charts."
 
 Send `/start` to show the welcome message and suggested prompts.
 
@@ -104,7 +104,7 @@ Send `/start` to show the welcome message and suggested prompts.
 
 ## Closing (1 min)
 
-> "This is a prototype with synthetic ASEAN data. Production PULSE would connect to live data warehouses, add proactive morning briefs, and roll out to each leader's Telegram with their default lens pre-configured."
+> "This is a prototype with synthetic ASEAN data. Production BEAT would connect to live data warehouses, add proactive morning briefs, and roll out to each leader's Telegram with their default lens pre-configured."
 
 ---
 

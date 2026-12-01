@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export default function PulseHeader() {
+export default function BeatHeader() {
   return (
     <header className="border-b border-border bg-brand-blue text-brand-white">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
@@ -9,7 +9,7 @@ export default function PulseHeader() {
             P
           </span>
           <div>
-            <p className="text-lg font-bold tracking-[0.2em]">PULSE</p>
+            <p className="text-lg font-bold tracking-[0.2em]">BEAT</p>
             <p className="text-xs font-medium text-white/80">
               Leadership Intelligence
             </p>

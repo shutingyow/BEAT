@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type { PersonaId } from "@/config/personas";
-import { runPulseAgent, PulseAgentError } from "@/lib/agent/run";
+import { runBeatAgent, BeatAgentError } from "@/lib/agent/run";
 
 export const maxDuration = 60;
 
@@ -22,14 +22,14 @@ export async function POST(request: Request): Promise<Response> {
 
     const personaId: PersonaId = body.personaId ?? "group";
 
-    const result = await runPulseAgent({
+    const result = await runBeatAgent({
       message: body.message.trim(),
       personaId,
     });
 
     return NextResponse.json(result);
   } catch (error) {
-    if (error instanceof PulseAgentError) {
+    if (error instanceof BeatAgentError) {
       return NextResponse.json({ error: error.message }, { status: 503 });
     }
 

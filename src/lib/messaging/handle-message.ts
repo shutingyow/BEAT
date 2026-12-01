@@ -4,8 +4,8 @@ import {
   type PersonaId,
 } from "@/config/personas";
 import {
-  runPulseAgent,
-  PulseAgentError,
+  runBeatAgent,
+  BeatAgentError,
   type ConversationMessage,
 } from "@/lib/agent/run";
 import { api } from "../../../convex/_generated/api";
@@ -118,7 +118,7 @@ function resolvePersonaForUser(
   return userPersonaOverrides.get(userId) ?? defaultPersonaId;
 }
 
-export interface HandlePulseMessageInput {
+export interface HandleBeatMessageInput {
   userId: string;
   text: string;
   defaultPersonaId: PersonaId;
@@ -126,8 +126,8 @@ export interface HandlePulseMessageInput {
   personaOverride?: PersonaId;
 }
 
-export async function handlePulseMessage(
-  input: HandlePulseMessageInput,
+export async function handleBeatMessage(
+  input: HandleBeatMessageInput,
 ): Promise<void> {
   const { userId, sendReply, defaultPersonaId } = input;
   const text = input.text.trim();
@@ -166,7 +166,7 @@ export async function handlePulseMessage(
   if (text.toLowerCase() === "/start") {
     const persona = PERSONAS[personaId];
 
-    const welcomeReply = `Welcome to PULSE, ${persona.name} - your Personalised Leadership Smart Explorer.`;
+    const welcomeReply = `Welcome to BEAT, ${persona.name} - your Banking Executive Assistant on Telegram.`;
     await sendReply(welcomeReply);
     logBotReply(userId, personaId, welcomeReply);
     await recordAuditEvent({
@@ -204,7 +204,7 @@ export async function handlePulseMessage(
 
   try {
     const history = userConversationHistory.get(userId) ?? [];
-    const result = await runPulseAgent({
+    const result = await runBeatAgent({
       message: text,
       personaId,
       conversationHistory: history,
@@ -246,7 +246,7 @@ export async function handlePulseMessage(
     });
   } catch (error) {
     const message =
-      error instanceof PulseAgentError
+      error instanceof BeatAgentError
         ? error.message
         : error instanceof Error
           ? `Sorry, something went wrong: ${error.message}`

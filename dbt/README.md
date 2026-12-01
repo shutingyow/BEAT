@@ -1,6 +1,6 @@
-# PULSE analytics (dbt + Semantic Layer)
+# BEAT analytics (dbt + Semantic Layer)
 
-Phase 1 dbt project moving PULSE's analytical source of truth from Convex to
+Phase 1 dbt project moving BEAT's analytical source of truth from Convex to
 a warehouse (Neon Postgres) with metrics served by the dbt Semantic Layer.
 Convex remains the runtime store (dashboard tokens, audit, Telegram).
 

@@ -2,7 +2,7 @@
 
 ## Purpose and release gate
 
-This plan validates the Phase 1 PULSE move from Convex facts to dbt models, MetricFlow metrics, and the GraphQL data gateway. It is a cutover gate, not a smoke-test checklist.
+This plan validates the Phase 1 BEAT move from Convex facts to dbt models, MetricFlow metrics, and the GraphQL data gateway. It is a cutover gate, not a smoke-test checklist.
 
 Phase 1 passes only when:
 
@@ -82,7 +82,7 @@ mf validate-configs
 
 `dbt parse` must run first so MetricFlow reads the current manifest.
 
-Run application checks from the PULSE repository root:
+Run application checks from the BEAT repository root:
 
 ```bash
 npx vitest run tests/integration/dbt-gateway.test.ts
@@ -454,11 +454,11 @@ Implement these in `tests/integration/dbt-gateway.test.ts`. Mock only the remote
 - Missing token returns HTTP 401 and no data.
 - Invalid or expired token returns HTTP 401 and no data.
 - The gateway token never appears in server logs, client bundles, GraphQL errors, or fallback metadata.
-- The browser cannot call the protected dbt gateway directly. PULSE server code owns the credential.
+- The browser cannot call the protected dbt gateway directly. BEAT server code owns the credential.
 
 ### GraphQL request and error handling
 
-- A valid metric query maps values, scope, unit, currency, `as_of`, freshness, and disclosure into the existing PULSE tool response shape.
+- A valid metric query maps values, scope, unit, currency, `as_of`, freshness, and disclosure into the existing BEAT tool response shape.
 - GraphQL validation errors return a typed application error and do not fall back.
 - A GraphQL HTTP 200 response with a non-empty `errors` array is treated as failure, even if `data` is partial.
 - 400 and 422 request errors do not retry or fall back.
@@ -481,7 +481,7 @@ Test with `DBT_FALLBACK_TO_CONVEX=true` and `false`.
 
 ### Application parity
 
-For a fixed request fixture, call the PULSE data adapter once with dbt selected and once with Convex selected. Compare the normalized tool result using the parity tolerances above. Include:
+For a fixed request fixture, call the BEAT data adapter once with dbt selected and once with Convex selected. Compare the normalized tool result using the parity tolerances above. Include:
 
 - MY Apr-2026 YTD business shape
 - ASEAN `GROUP` income and plan variance
@@ -493,14 +493,14 @@ For a fixed request fixture, call the PULSE data adapter once with dbt selected 
 
 ## Latency tests
 
-Measure in the same region and deployment class intended for the demo. Run one warm-up minute, then five one-minute samples with 10 concurrent clients. Record gateway-only latency and end-to-end PULSE adapter latency separately.
+Measure in the same region and deployment class intended for the demo. Run one warm-up minute, then five one-minute samples with 10 concurrent clients. Record gateway-only latency and end-to-end BEAT adapter latency separately.
 
 Acceptance limits:
 
 - GraphQL health or metadata query: warm p95 at most 500 ms.
 - Single metric, one country, one period: warm p95 at most 1,000 ms.
 - Dashboard query with up to 20 metric rows: warm p95 at most 1,500 ms.
-- PULSE adapter end to end, excluding LLM time: warm p95 at most 2,000 ms.
+- BEAT adapter end to end, excluding LLM time: warm p95 at most 2,000 ms.
 - Error-to-Convex fallback: p95 at most 2,500 ms, including bounded retry.
 - Error rate under normal load: less than 1 percent, with no authentication or schema-validation errors.
 

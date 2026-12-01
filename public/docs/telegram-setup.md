@@ -1,11 +1,11 @@
-# Telegram Setup for PULSE
+# Telegram Setup for BEAT
 
-Telegram is the recommended channel for the PULSE prototype — no Meta business verification, setup takes about 5 minutes.
+Telegram is the recommended channel for the BEAT prototype — no Meta business verification, setup takes about 5 minutes.
 
 ## Prerequisites
 
 - Telegram app on your phone
-- PULSE running locally (`npm run dev`)
+- BEAT running locally (`npm run dev`)
 - `OPENAI_API_KEY` in `.env.local`
 
 ---
@@ -14,8 +14,8 @@ Telegram is the recommended channel for the PULSE prototype — no Meta business
 
 1. Open Telegram and search for **@BotFather**.
 2. Send `/newbot`.
-3. Choose a display name (e.g. `PULSE Demo`).
-4. Choose a username ending in `bot` (e.g. `pulse_demo_bot`).
+3. Choose a display name (e.g. `BEAT Demo`).
+4. Choose a username ending in `bot` (e.g. `beat_demo_bot`).
 5. BotFather replies with your **bot token** — copy it.
 
 Add to `.env.local`:
@@ -26,7 +26,7 @@ TELEGRAM_BOT_TOKEN=123456789:ABCdefGHIjklMNOpqrsTUVwxyz
 
 ---
 
-## 2. Run PULSE locally (polling — easiest)
+## 2. Run BEAT locally (polling — easiest)
 
 No webhook, no ngrok, no HTTPS required.
 
@@ -42,15 +42,15 @@ npm run dev
 npm run telegram:poll
 ```
 
-The poller forwards messages to your local PULSE server.
+The poller forwards messages to your local BEAT server.
 
 ---
 
 ## 3. Start chatting
 
-1. Open Telegram and search for your bot username (e.g. `@pulse_demo_bot`).
+1. Open Telegram and search for your bot username (e.g. `@beat_demo_bot`).
 2. Tap **Start** or send `/start`.
-3. PULSE greets you as **Alex** (Regional Retail Head) by default.
+3. BEAT greets you as **Alex** (Regional Retail Head) by default.
 4. Try: *"How is ASEAN retail performing vs plan MTD?"*
 
 ### Persona switching
@@ -75,7 +75,7 @@ TELEGRAM_USER_PERSONA_MAP={"YOUR_CHAT_ID":"group"}
 
 For Vercel or any public HTTPS host:
 
-1. Deploy PULSE and set env vars:
+1. Deploy BEAT and set env vars:
 
 ```bash
 TELEGRAM_BOT_TOKEN=...

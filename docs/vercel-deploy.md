@@ -1,4 +1,4 @@
-# Deploy PULSE to Vercel
+# Deploy BEAT to Vercel
 
 Step-by-step guide for a stable executive demo on Vercel with Telegram webhooks.
 
@@ -31,7 +31,7 @@ vercel whoami
 From the project root:
 
 ```bash
-cd /path/to/PULSE
+cd /path/to/BEAT
 vercel link    # first time: create or link to a Vercel project
 vercel         # preview deployment
 vercel --prod  # production deployment (stable demo URL)
@@ -47,13 +47,13 @@ Set these in **Vercel → Project → Settings → Environment Variables** for *
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `OPENAI_API_KEY` | Yes | OpenAI API key for the PULSE agent |
+| `OPENAI_API_KEY` | Yes | OpenAI API key for the BEAT agent |
 | `TELEGRAM_BOT_TOKEN` | Yes | Bot token from @BotFather |
-| `NEXT_PUBLIC_APP_URL` | Yes | Production URL with no trailing slash, e.g. `https://pulse-xxx.vercel.app` |
+| `NEXT_PUBLIC_APP_URL` | Yes | Production URL with no trailing slash, e.g. `https://beat-xxx.vercel.app` |
 | `NEXT_PUBLIC_CONVEX_URL` | Yes | Prod Convex deployment URL, e.g. `https://your-prod-deployment.convex.cloud` |
 | `CONVEX_URL` | Yes | Same as `NEXT_PUBLIC_CONVEX_URL` (server-side agent tool calls) |
 | `TELEGRAM_USER_PERSONA_MAP` | No | JSON map of Telegram chat ID → persona, e.g. `{"123456789":"group"}` |
-| `PULSE_DASHBOARD_SECRET` | No | Optional HMAC secret for dashboard links; defaults to `TELEGRAM_BOT_TOKEN` |
+| `BEAT_DASHBOARD_SECRET` | No | Optional HMAC secret for dashboard links; defaults to `TELEGRAM_BOT_TOKEN`; legacy `PULSE_DASHBOARD_SECRET` is still read if set |
 
 **Important:** After changing env vars, **redeploy** so `NEXT_PUBLIC_APP_URL` is baked into the build.
 
@@ -65,7 +65,7 @@ vercel env add TELEGRAM_BOT_TOKEN production
 vercel env add NEXT_PUBLIC_APP_URL production
 # optional:
 vercel env add TELEGRAM_USER_PERSONA_MAP production
-vercel env add PULSE_DASHBOARD_SECRET production
+vercel env add BEAT_DASHBOARD_SECRET production
 ```
 
 Pull env vars locally (optional, for testing):
@@ -80,12 +80,12 @@ Do not commit `.env.local` or paste secrets into docs.
 
 ## 4. Dashboard links (stateless tokens)
 
-PULSE embeds dashboard data in **HMAC-signed, stateless URL tokens** instead of writing to the filesystem. This is required on Vercel because:
+BEAT embeds dashboard data in **HMAC-signed, stateless URL tokens** instead of writing to the filesystem. This is required on Vercel because:
 
-- Serverless instances do not share `/tmp` or `.pulse-tokens`
+- Serverless instances do not share `/tmp` or `.beat-tokens`
 - Ephemeral disk is not reliable across invocations
 
-The bot returns **short links** at `/d/<token>` (same token payload as `/dashboard/<token>`). Tokens expire after **24 hours**. Signing uses `PULSE_DASHBOARD_SECRET` or falls back to `TELEGRAM_BOT_TOKEN`.
+The bot returns **short links** at `/d/<token>` (same token payload as `/dashboard/<token>`). Tokens expire after **24 hours**. Signing uses `BEAT_DASHBOARD_SECRET` or falls back to `TELEGRAM_BOT_TOKEN`.
 
 Dashboard charts read live metrics from Convex — set `NEXT_PUBLIC_CONVEX_URL` / `CONVEX_URL` to your **prod** deployment (see [convex-environments.md](./convex-environments.md)) and redeploy after changing them.
 
@@ -97,8 +97,8 @@ Local dev uses `npm run telegram:poll`. **Production must use webhooks only** �
 
 ### Before switching
 
-1. Deploy PULSE to Vercel with env vars set (step 3).
-2. Note your production URL, e.g. `https://pulse-xxx.vercel.app`.
+1. Deploy BEAT to Vercel with env vars set (step 3).
+2. Note your production URL, e.g. `https://beat-xxx.vercel.app`.
 3. **Stop** the local poller (`Ctrl+C` in the terminal running `npm run telegram:poll`).
 
 ### Register webhook (one-time)
@@ -112,7 +112,7 @@ curl "https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://<DOMAIN>/api/te
 Example:
 
 ```bash
-curl "https://api.telegram.org/bot123456:ABC-DEF/setWebhook?url=https://pulse-xxx.vercel.app/api/telegram/webhook"
+curl "https://api.telegram.org/bot123456:ABC-DEF/setWebhook?url=https://beat-xxx.vercel.app/api/telegram/webhook"
 ```
 
 ### Verify

@@ -1,6 +1,6 @@
 # dbt + Semantic Layer (Phase 1)
 
-PULSE's analytical source of truth is moving from Convex to a warehouse
+BEAT's analytical source of truth is moving from Convex to a warehouse
 (Neon Postgres) modelled with dbt, with governed metrics served by the hosted
 dbt Semantic Layer (dbt Cloud GraphQL API). Convex remains the **runtime**
 store: dashboard tokens, audit events, Telegram state, and — until the

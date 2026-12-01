@@ -40,6 +40,7 @@ yarn-error.log*
 
 # legacy dashboard token cache (no longer used — tokens are stateless)
 .pulse-tokens/
+.beat-tokens/
 
 # typescript
 *.tsbuildinfo
@@ -67,3 +68,4 @@ learning/sales-pipeline/.pytest_cache/
 # archives / local bundles (may contain env files or source material)
 *.zip
 .pulse-tokens/
+.beat-tokens/

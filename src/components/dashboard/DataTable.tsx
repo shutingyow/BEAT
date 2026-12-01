@@ -4,9 +4,9 @@ type DataTableProps = DashboardTable;
 
 export default function DataTable({ title, subtitle, columns, rows }: DataTableProps) {
   return (
-    <section className="pulse-card overflow-hidden">
+    <section className="beat-card overflow-hidden">
       <div className="border-b border-border px-4 py-3 sm:px-6 sm:py-4">
-        <h3 className="pulse-section-title text-base sm:text-lg">{title}</h3>
+        <h3 className="beat-section-title text-base sm:text-lg">{title}</h3>
         {subtitle && <p className="mt-1 text-xs text-muted">{subtitle}</p>}
       </div>
       <div className="overflow-x-auto">

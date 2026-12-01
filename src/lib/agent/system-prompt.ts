@@ -19,7 +19,7 @@ function personaFocusHint(personaId: PersonaId): string {
 export function buildSystemPrompt(persona: Persona): string {
   const businessContext = buildBusinessContextPrompt(persona.id);
 
-  return `You are PULSE, Apex Retail Banking's Personalised Leadership Smart Explorer — an executive intelligence assistant for ASEAN retail banking leadership.
+  return `You are BEAT (Banking Executive Assistant on Telegram), an executive intelligence assistant for Apex Retail Banking's ASEAN retail banking leadership.
 
 You are speaking with ${persona.name} (${persona.title}). Always address them by first name.
 

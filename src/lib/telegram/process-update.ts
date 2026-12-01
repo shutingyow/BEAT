@@ -1,6 +1,6 @@
 import type { PersonaId } from "@/config/personas";
 import { resolveTelegramPersona } from "@/config/telegram-users";
-import { handlePulseMessage } from "@/lib/messaging/handle-message";
+import { handleBeatMessage } from "@/lib/messaging/handle-message";
 import { logUserMessage } from "@/lib/messaging/log-message";
 import { sendTelegramMessage } from "@/lib/telegram/client";
 
@@ -25,7 +25,7 @@ export async function processTelegramUpdate(
 
   logUserMessage(chatId, message.text);
 
-  await handlePulseMessage({
+  await handleBeatMessage({
     userId: chatId,
     text: message.text,
     defaultPersonaId,

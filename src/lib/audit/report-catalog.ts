@@ -75,9 +75,9 @@ const REPORT_CATALOG: Record<string, ReportDescriptor> = {
 };
 
 const SOURCE_LABELS: Record<string, string> = {
-  convex: "PULSE metrics store",
-  convex_pfs_facts: "PULSE metrics store",
-  convex_asean_proxy: "PULSE metrics store",
+  convex: "BEAT metrics store",
+  convex_pfs_facts: "BEAT metrics store",
+  convex_asean_proxy: "BEAT metrics store",
 };
 
 const FRESHNESS_LABELS: Record<AuditFreshness, string> = {
@@ -168,7 +168,7 @@ export function getReportDescriptor(toolName: string): ReportDescriptor {
 }
 
 export function getSourceLabel(source: string): string {
-  return SOURCE_LABELS[source] ?? "PULSE metrics store";
+  return SOURCE_LABELS[source] ?? "BEAT metrics store";
 }
 
 export function getFreshnessLabel(freshness: AuditFreshness): string {

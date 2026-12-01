@@ -18,7 +18,7 @@ export default function MetricCard({
       : "text-brand-red";
 
   return (
-    <article className="pulse-card flex flex-col gap-2 p-5 sm:p-6">
+    <article className="beat-card flex flex-col gap-2 p-5 sm:p-6">
       <p className="text-sm font-medium uppercase tracking-wide text-muted">
         {label}
       </p>

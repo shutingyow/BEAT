@@ -1,6 +1,6 @@
 # Convex environments
 
-PULSE stores metrics in [Convex](https://convex.dev). Dev and prod are separate deployments — seed and deploy commands must target the right one.
+BEAT stores metrics in [Convex](https://convex.dev). Dev and prod are separate deployments — seed and deploy commands must target the right one.
 
 ## Deployments
 

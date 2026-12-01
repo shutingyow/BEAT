@@ -1,4 +1,4 @@
-# Publishing PULSE to Public GitHub (clean history)
+# Publishing BEAT to Public GitHub (clean history)
 
 Scrubbing the working tree does **not** remove old text from git history. The earlier commits and any remote copy may still contain the previous branding, names, and URLs. Publish a fresh history instead of rewriting this repo.
 
@@ -8,14 +8,14 @@ Scrubbing the working tree does **not** remove old text from git history. The ea
 cd <repo-root>
 
 # Keep your private blocklist OUTSIDE the repo (real names, employer, bot handles, home path).
-# One regex per line, e.g. ~/pulse-blocklist.txt. Then:
-rg -i -f ~/pulse-blocklist.txt \
+# One regex per line, e.g. ~/beat-blocklist.txt. Then:
+rg -i -f ~/beat-blocklist.txt \
   --glob '!node_modules' --glob '!.next' --glob '!.git' --glob '!package-lock.json' \
   --glob '!.vercel/**' --glob '!.convex/**' --glob '!.env.local' .
 # Expect no matches (hash-like false positives in package-lock.json are fine)
 
 # Make sure these are NOT tracked
-git ls-files | rg -i "\.env|slides|\.zip|\.pulse-tokens|profiles\.yml$"
+git ls-files | rg -i "\.env|slides|\.zip|\.beat-tokens|profiles\.yml$"
 ```
 
 Also rotate any Telegram bot token, OpenAI key, Neon password, or Convex deploy key that was ever pasted into a doc, chat, or commit.
@@ -27,18 +27,18 @@ Build the snapshot from the committed tree (`git archive` only exports tracked f
 ```bash
 cd <repo-root>
 git status --short    # commit or stash anything you want included first
-rm -rf /tmp/pulse-public && mkdir /tmp/pulse-public
-git archive HEAD | tar -x -C /tmp/pulse-public
+rm -rf /tmp/beat-public && mkdir /tmp/beat-public
+git archive HEAD | tar -x -C /tmp/beat-public
 
-cd /tmp/pulse-public
+cd /tmp/beat-public
 git init -b main
 git add -A
-git -c user.name="PULSE Demo" -c user.email="pulse-demo@users.noreply.github.com" \
-  commit -m "Initial public release: PULSE demo (synthetic data)"
+git -c user.name="BEAT Demo" -c user.email="beat-demo@users.noreply.github.com" \
+  commit -m "Initial public release: BEAT demo (synthetic data)"
 git ls-files | rg -i "\.env|slides|\.zip|\.vercel|node_modules|\.next|profiles\.yml$"   # expect no output
 
 # Create an EMPTY repo on GitHub first (no README/license), then:
-git remote add origin git@github.com:<you>/pulse-demo.git
+git remote add origin git@github.com:<you>/beat-demo.git
 git push -u origin main
 ```
 
@@ -53,7 +53,7 @@ cd <repo-root>
 git checkout --orphan public
 git add -A
 git status            # review
-git commit -m "Initial public release: PULSE demo"
+git commit -m "Initial public release: BEAT demo"
 git push origin public:main   # only to a NEW empty public repo remote
 ```
 
@@ -64,12 +64,12 @@ The old `main` still holds the previous history locally and on the existing remo
 Use `git filter-repo` (not filter-branch). Back up first.
 
 ```bash
-git clone --mirror <old-remote> pulse-mirror.git && cd pulse-mirror.git
+git clone --mirror <old-remote> beat-mirror.git && cd beat-mirror.git
 # Build a private replacements file OUTSIDE the repo, one rule per line, e.g.:
 #   regex:\bOLD_BRAND\b==>Apex
 #   Old Person Name==>Alex
 #   /Users/<you>==><repo-root>
-git filter-repo --replace-text ~/pulse-replacements.txt
+git filter-repo --replace-text ~/beat-replacements.txt
 # push only after reviewing `git log -p`, and only with explicit intent to force-push
 ```
 

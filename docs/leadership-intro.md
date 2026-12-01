@@ -1,6 +1,6 @@
-# PULSE — Leadership Intro (Demo)
+# BEAT — Leadership Intro (Demo)
 
-**Personalised Leadership Smart Explorer** — an AI executive assistant for a fictional ASEAN retail bank (Apex Retail Banking). All data, people and segments are synthetic — see [public-demo-disclaimer.md](public-demo-disclaimer.md). Ask in plain English on **Telegram**; get concise, data-backed answers and **mobile dashboard** links tailored to each leader’s role.
+**Banking Executive Assistant on Telegram** — an AI executive assistant for a fictional ASEAN retail bank (Apex Retail Banking). All data, people and segments are synthetic — see [public-demo-disclaimer.md](public-demo-disclaimer.md). Ask in plain English on **Telegram**; get concise, data-backed answers and **mobile dashboard** links tailored to each leader’s role.
 
 ---
 
@@ -32,7 +32,7 @@
 
 ```mermaid
 flowchart LR
-  A[Leader on Telegram] --> B[PULSE Agent]
+  A[Leader on Telegram] --> B[BEAT Agent]
   B --> C[(Convex data)]
   C --> B
   B --> D[Executive answer]
@@ -52,6 +52,6 @@ flowchart LR
 
 ---
 
-**Try it:** Open the PULSE Telegram bot → `/start` → `/persona alex` (or `jordan`, `morgan`, `sam`, `avery`, `jamie`) → ask any question above.
+**Try it:** Open the BEAT Telegram bot → `/start` → `/persona alex` (or `jordan`, `morgan`, `sam`, `avery`, `jamie`) → ask any question above.
 
 *Data: Malaysia consumer banking is the authoritative rich dataset; other ASEAN markets are demo stubs. Single source in Convex — country views in local currency, group rollup in SGD. Mass Affluent Wealth and Private Wealth are mutually exclusive demo wealth taxonomies.*

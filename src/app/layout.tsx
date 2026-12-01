@@ -9,9 +9,9 @@ const sourceSans = Source_Sans_3({
 });
 
 export const metadata: Metadata = {
-  title: "PULSE | Leadership Intelligence",
+  title: "BEAT | Leadership Intelligence",
   description:
-    "Personalised Leadership Smart Explorer — ASEAN retail intelligence for executive decision-making.",
+    "Banking Executive Assistant on Telegram — ASEAN retail intelligence for executive decision-making.",
 };
 
 export default function RootLayout({

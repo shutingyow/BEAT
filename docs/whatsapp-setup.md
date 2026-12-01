@@ -1,12 +1,12 @@
-# WhatsApp Setup for PULSE
+# WhatsApp Setup for BEAT
 
-This guide connects PULSE to the Meta WhatsApp Cloud API so executives can query ASEAN retail intelligence via WhatsApp.
+This guide connects BEAT to the Meta WhatsApp Cloud API so executives can query ASEAN retail intelligence via WhatsApp.
 
 ## Prerequisites
 
 - A Meta (Facebook) account
 - A phone number for WhatsApp Business (or use Meta's test number during development)
-- PULSE deployed on Vercel **or** running locally with [ngrok](https://ngrok.com/) for webhook tunneling
+- BEAT deployed on Vercel **or** running locally with [ngrok](https://ngrok.com/) for webhook tunneling
 - Environment variables configured (see [Vercel environment variables](#vercel-environment-variables))
 
 ---
@@ -24,7 +24,7 @@ This guide connects PULSE to the Meta WhatsApp Cloud API so executives can query
 
 1. In the developer dashboard, click **Create App**.
 2. Select **Other** → **Business** as the app type, then click **Next**.
-3. Name the app (e.g. `PULSE Demo`) and link it to your Meta Business Portfolio (create one if needed).
+3. Name the app (e.g. `BEAT Demo`) and link it to your Meta Business Portfolio (create one if needed).
 4. After creation, open the app dashboard.
 5. In the left sidebar, click **Add Product**.
 6. Find **WhatsApp** and click **Set up**.
@@ -36,7 +36,7 @@ This guide connects PULSE to the Meta WhatsApp Cloud API so executives can query
 
 From **WhatsApp → API Setup**, note the following:
 
-| Credential | Where to find it | PULSE env var |
+| Credential | Where to find it | BEAT env var |
 |------------|------------------|---------------|
 | **Phone Number ID** | API Setup → *From* phone number section | `META_PHONE_NUMBER_ID` |
 | **WhatsApp Business Account ID** | API Setup → top of page (WABA ID) | `META_WHATSAPP_BUSINESS_ACCOUNT_ID` |
@@ -49,7 +49,7 @@ Temporary tokens expire in 24 hours. For production or multi-day demos:
 1. Open [business.facebook.com](https://business.facebook.com/) → **Business Settings**.
 2. Go to **Users → System Users** → **Add** a system user (Admin role).
 3. Click the system user → **Generate New Token**.
-4. Select your PULSE app and grant permissions:
+4. Select your BEAT app and grant permissions:
    - `whatsapp_business_management`
    - `whatsapp_business_messaging`
 5. Copy the token and store it securely. This is your `META_WHATSAPP_TOKEN`.
@@ -58,13 +58,13 @@ Temporary tokens expire in 24 hours. For production or multi-day demos:
 
 ## 4. Configure the webhook
 
-PULSE exposes a webhook at:
+BEAT exposes a webhook at:
 
 ```
 https://YOUR_APP/api/whatsapp/webhook
 ```
 
-Replace `YOUR_APP` with your Vercel deployment URL (e.g. `pulse-demo.vercel.app`) or your ngrok URL during local dev.
+Replace `YOUR_APP` with your Vercel deployment URL (e.g. `beat-demo.vercel.app`) or your ngrok URL during local dev.
 
 ### In Meta Developer Console
 
@@ -72,9 +72,9 @@ Replace `YOUR_APP` with your Vercel deployment URL (e.g. `pulse-demo.vercel.app`
 2. Click **Edit** next to Callback URL.
 3. Enter:
    - **Callback URL:** `https://YOUR_APP/api/whatsapp/webhook`
-   - **Verify token:** a secret string you choose (e.g. `pulse-verify-2026`)
+   - **Verify token:** a secret string you choose (e.g. `beat-verify-2026`)
 4. Set the same verify token in your environment as `META_VERIFY_TOKEN`.
-5. Click **Verify and Save**. Meta sends a GET request; PULSE must respond with the `hub.challenge` value.
+5. Click **Verify and Save**. Meta sends a GET request; BEAT must respond with the `hub.challenge` value.
 6. Under **Webhook fields**, subscribe to **messages** (and optionally `message_status` for delivery receipts).
 
 ---
@@ -84,7 +84,7 @@ Replace `YOUR_APP` with your Vercel deployment URL (e.g. `pulse-demo.vercel.app`
 In `.env.local` (local) or Vercel project settings (deployed):
 
 ```bash
-META_VERIFY_TOKEN=pulse-verify-2026   # must match what you entered in Meta
+META_VERIFY_TOKEN=beat-verify-2026   # must match what you entered in Meta
 ```
 
 After saving, confirm in Meta Console that webhook verification shows **Verified** and the **messages** field is subscribed.
@@ -112,7 +112,7 @@ Meta requires a public HTTPS URL for webhooks. Use ngrok to tunnel to your local
 ### Install and run
 
 ```bash
-# Terminal 1 — start PULSE
+# Terminal 1 — start BEAT
 npm run dev
 
 # Terminal 2 — expose port 3000
@@ -127,7 +127,7 @@ Copy the `https://xxxx.ngrok-free.app` URL from ngrok output.
 
 ```bash
 NEXT_PUBLIC_APP_URL=https://xxxx.ngrok-free.app
-META_VERIFY_TOKEN=pulse-verify-2026
+META_VERIFY_TOKEN=beat-verify-2026
 META_PHONE_NUMBER_ID=<from Meta API Setup>
 META_WHATSAPP_TOKEN=<your token>
 OPENAI_API_KEY=<your OpenAI key>
@@ -153,16 +153,16 @@ https://xxxx.ngrok-free.app/api/whatsapp/webhook
 
 ## 8. Vercel environment variables
 
-Deploy PULSE to Vercel, then add these in **Project Settings → Environment Variables**:
+Deploy BEAT to Vercel, then add these in **Project Settings → Environment Variables**:
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `OPENAI_API_KEY` | Yes | OpenAI API key for the PULSE agent |
+| `OPENAI_API_KEY` | Yes | OpenAI API key for the BEAT agent |
 | `META_WHATSAPP_TOKEN` | Yes | Permanent WhatsApp Cloud API access token |
 | `META_PHONE_NUMBER_ID` | Yes | Phone Number ID from Meta API Setup |
 | `META_WHATSAPP_BUSINESS_ACCOUNT_ID` | Optional | WABA ID (useful for debugging) |
 | `META_VERIFY_TOKEN` | Yes | Webhook verify token (must match Meta Console) |
-| `NEXT_PUBLIC_APP_URL` | Yes | Public app URL, e.g. `https://pulse-demo.vercel.app` |
+| `NEXT_PUBLIC_APP_URL` | Yes | Public app URL, e.g. `https://beat-demo.vercel.app` |
 
 Apply to **Production**, **Preview**, and **Development** as needed. Redeploy after adding variables.
 
@@ -184,7 +184,7 @@ https://<your-vercel-domain>/api/whatsapp/webhook
 | 403 on verification | `META_VERIFY_TOKEN` in env does not match the token entered in Meta Console. |
 | Timeout | Vercel/ngrok not running, or firewall blocking Meta's servers. |
 
-### Messages not received by PULSE
+### Messages not received by BEAT
 
 | Symptom | Fix |
 |---------|-----|
@@ -210,7 +210,7 @@ https://<your-vercel-domain>/api/whatsapp/webhook
 
 ### Dashboard link expired
 
-Dashboard tokens expire after 24 hours. Ask PULSE to regenerate the dashboard with a new query.
+Dashboard tokens expire after 24 hours. Ask BEAT to regenerate the dashboard with a new query.
 
 ---
 

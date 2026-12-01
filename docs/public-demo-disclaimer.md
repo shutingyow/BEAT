@@ -1,6 +1,6 @@
 # Public Demo Disclaimer
 
-PULSE is an independent demo / portfolio project.
+BEAT is an independent demo / portfolio project.
 
 - **Apex Retail Banking** is a fictional bank. It is not affiliated with, endorsed by, or derived from any real financial institution.
 - **All people are fictional.** Alex, Jordan, Morgan, Avery, Sam and Jamie are demo personas.

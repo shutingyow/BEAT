@@ -2,7 +2,7 @@ import {
   PHONE_PERSONA_MAP,
   type PersonaId,
 } from "@/config/personas";
-import { handlePulseMessage } from "@/lib/messaging/handle-message";
+import { handleBeatMessage } from "@/lib/messaging/handle-message";
 import { sendWhatsAppMessage } from "@/lib/whatsapp/client";
 
 function normalizePhone(phone: string): string {
@@ -25,7 +25,7 @@ export async function processIncomingMessage(
 ): Promise<void> {
   const { from, text, personaOverride } = input;
 
-  await handlePulseMessage({
+  await handleBeatMessage({
     userId: from,
     text,
     defaultPersonaId: resolvePersonaForPhone(from),

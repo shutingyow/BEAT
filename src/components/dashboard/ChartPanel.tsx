@@ -42,8 +42,8 @@ export default function ChartPanel({
   const axisProps = chartAxisProps(data.length, xKey);
 
   return (
-    <section className="pulse-card p-4 sm:p-6">
-      <h3 className="pulse-section-title mb-4 text-base sm:text-lg">{title}</h3>
+    <section className="beat-card p-4 sm:p-6">
+      <h3 className="beat-section-title mb-4 text-base sm:text-lg">{title}</h3>
       {subtitle && <p className="-mt-2 mb-4 text-xs text-muted">{subtitle}</p>}
       <div className="h-64 w-full sm:h-80">
         <ResponsiveContainer width="100%" height="100%">

@@ -655,7 +655,7 @@ export function inferDashboardFlags(message: string): InferredDashboardFlags {
   const hasSpecificTopic = sectionInference.requiredDomains.some(
     (domain) => domain !== "performance",
   );
-  const titlePrefix = "PULSE Executive Dashboard";
+  const titlePrefix = "BEAT Executive Dashboard";
   const title =
     sectionInference.titleSuffix === "Executive Overview"
       ? titlePrefix

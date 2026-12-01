@@ -1,4 +1,4 @@
-# PULSE Demo Prompts — Alex (Regional Retail Head)
+# BEAT Demo Prompts — Alex (Regional Retail Head)
 
 Quick setup, demo flow (~15 min), avoid/rephrase table, function walkthrough, persona switching, soft close.
 
