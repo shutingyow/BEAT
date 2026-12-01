@@ -12,15 +12,15 @@ const countryCode = v.union(
 );
 
 const segment = v.union(
-  v.literal("pfs"),
+  v.literal("personal_banking"),
   v.literal("private_banking"),
   v.literal("group"),
 );
 
 const clientGroup = v.union(
   v.literal("all"),
-  v.literal("acg"),
-  v.literal("eacg"),
+  v.literal("affluent"),
+  v.literal("emerging_affluent"),
   v.literal("hnw"),
 );
 
@@ -41,12 +41,12 @@ const domain = v.union(
   v.literal("credit_costs"),
 );
 
-const wealthChannel = v.union(v.literal("gpb"), v.literal("gpfs"));
+const wealthChannel = v.union(v.literal("private_wealth"), v.literal("retail_wealth"));
 const wealthUnit = v.union(
-  v.literal("pb"),
-  v.literal("pcg"),
-  v.literal("acg"),
-  v.literal("eacg"),
+  v.literal("private_bank"),
+  v.literal("private_client"),
+  v.literal("affluent"),
+  v.literal("emerging_affluent"),
   v.literal("all"),
 );
 const unit = v.union(

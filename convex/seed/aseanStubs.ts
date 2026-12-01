@@ -8,7 +8,7 @@ type Currency = "SGD" | "THB" | "IDR" | "VND";
 interface CountrySeed {
   countryCode: Country;
   currency: Currency;
-  // PFS business-shape YTD total income in local currency millions.
+  // Personal Banking business-shape YTD total income in local currency millions.
   // This is intentionally not the same metric as performance.json revenue_sgd_m.
   incomeTotalM: number;
   netProfitM: number;
@@ -24,12 +24,12 @@ interface CountrySeed {
 const AS_OF = "2026-04-30";
 const NOW = Date.now();
 const PERIOD_KEY = "2026-04";
-/** Scaled stub share of all-book for non-MY EACG coverage (not authoritative). */
-const EACG_STUB_SCALE = 0.35;
-const EACG_STUB_METADATA = {
+/** Scaled stub share of all-book for non-MY Emerging Affluent coverage (not authoritative). */
+const EMERGING_AFFLUENT_STUB_SCALE = 0.35;
+const EMERGING_AFFLUENT_STUB_METADATA = {
   freshness: "stub",
-  coverage: "eacg-limited",
-  source: "aseanStubs-eacg",
+  coverage: "emerging-affluent-limited",
+  source: "aseanStubs-emerging-affluent",
 } as const;
 
 type FactDomain =
@@ -48,8 +48,8 @@ interface SeedFact {
   unit: "lcy_m" | "lcy_b" | "pct" | "bps" | "count";
   actual: number;
   budget?: number;
-  clientGroup?: "all" | "eacg";
-  wealthUnit?: "all" | "eacg";
+  clientGroup?: "all" | "emerging_affluent";
+  wealthUnit?: "all" | "emerging_affluent";
   definitionMetadata?: Record<string, string>;
 }
 
@@ -66,9 +66,9 @@ async function ensureMetricDefinition(
   const defaultWealthMetadata =
     fact.domain === "wealth"
       ? {
-          wealthChannel: "gpfs",
+          wealthChannel: "retail_wealth",
           wealthUnit: fact.wealthUnit ?? "all",
-          feeType: fact.metricKey.startsWith("eacg_") ? "total" : "all",
+          feeType: fact.metricKey.startsWith("emerging_affluent_") ? "total" : "all",
           productLine: "all",
         }
       : undefined;
@@ -88,20 +88,20 @@ async function insertScopedFacts(
   row: CountrySeed,
   facts: SeedFact[],
   scope: {
-    clientGroup: "all" | "eacg";
-    wealthUnit: "all" | "eacg";
+    clientGroup: "all" | "emerging_affluent";
+    wealthUnit: "all" | "emerging_affluent";
   },
 ): Promise<number> {
   let inserted = 0;
   const common = {
     countryCode: row.countryCode,
-    segment: "pfs" as const,
+    segment: "personal_banking" as const,
     clientGroup: scope.clientGroup,
     periodKey: PERIOD_KEY,
     periodType: "ytd" as const,
     asOf: AS_OF,
     updatedAt: NOW,
-    wealthChannel: "gpfs" as const,
+    wealthChannel: "retail_wealth" as const,
     wealthUnit: scope.wealthUnit,
   };
 
@@ -207,14 +207,14 @@ function buildAllBookFacts(row: CountrySeed): SeedFact[] {
   ];
 }
 
-function buildEacgStubFacts(row: CountrySeed): SeedFact[] {
-  const depositsTotal = row.depositsB * EACG_STUB_SCALE;
+function buildEmergingAffluentStubFacts(row: CountrySeed): SeedFact[] {
+  const depositsTotal = row.depositsB * EMERGING_AFFLUENT_STUB_SCALE;
   const depositsCasa = depositsTotal * 0.32;
-  const aumTotal = row.aumB * EACG_STUB_SCALE;
-  const cardsNetFees = row.incomeTotalM * 0.052 * EACG_STUB_SCALE;
+  const aumTotal = row.aumB * EMERGING_AFFLUENT_STUB_SCALE;
+  const cardsNetFees = row.incomeTotalM * 0.052 * EMERGING_AFFLUENT_STUB_SCALE;
   const customersTotal = Math.round(depositsTotal * 40_000);
-  const eacgFeesTotal = row.wealthFeesM * EACG_STUB_SCALE;
-  const stubMeta = { ...EACG_STUB_METADATA };
+  const emergingAffluentFeesTotal = row.wealthFeesM * EMERGING_AFFLUENT_STUB_SCALE;
+  const stubMeta = { ...EMERGING_AFFLUENT_STUB_METADATA };
 
   return [
     {
@@ -224,7 +224,7 @@ function buildEacgStubFacts(row: CountrySeed): SeedFact[] {
       unit: "lcy_b",
       actual: depositsTotal,
       budget: depositsTotal * 1.02,
-      clientGroup: "eacg",
+      clientGroup: "emerging_affluent",
       definitionMetadata: stubMeta,
     },
     {
@@ -234,7 +234,7 @@ function buildEacgStubFacts(row: CountrySeed): SeedFact[] {
       unit: "lcy_b",
       actual: depositsCasa,
       budget: depositsCasa * 1.03,
-      clientGroup: "eacg",
+      clientGroup: "emerging_affluent",
       definitionMetadata: stubMeta,
     },
     {
@@ -244,7 +244,7 @@ function buildEacgStubFacts(row: CountrySeed): SeedFact[] {
       unit: "lcy_b",
       actual: aumTotal,
       budget: aumTotal * 1.03,
-      clientGroup: "eacg",
+      clientGroup: "emerging_affluent",
       definitionMetadata: stubMeta,
     },
     {
@@ -254,7 +254,7 @@ function buildEacgStubFacts(row: CountrySeed): SeedFact[] {
       unit: "lcy_m",
       actual: cardsNetFees,
       budget: cardsNetFees * 1.05,
-      clientGroup: "eacg",
+      clientGroup: "emerging_affluent",
       definitionMetadata: stubMeta,
     },
     {
@@ -264,22 +264,22 @@ function buildEacgStubFacts(row: CountrySeed): SeedFact[] {
       unit: "count",
       actual: customersTotal,
       budget: Math.round(customersTotal * 1.02),
-      clientGroup: "eacg",
+      clientGroup: "emerging_affluent",
       definitionMetadata: stubMeta,
     },
     {
       domain: "wealth",
-      metricKey: "eacg_fees_total",
-      label: "EACG wealth fees",
+      metricKey: "emerging_affluent_fees_total",
+      label: "Emerging Affluent wealth fees",
       unit: "lcy_m",
-      actual: eacgFeesTotal,
-      budget: eacgFeesTotal * 1.04,
-      clientGroup: "eacg",
-      wealthUnit: "eacg",
+      actual: emergingAffluentFeesTotal,
+      budget: emergingAffluentFeesTotal * 1.04,
+      clientGroup: "emerging_affluent",
+      wealthUnit: "emerging_affluent",
       definitionMetadata: {
         ...stubMeta,
-        wealthChannel: "gpfs",
-        wealthUnit: "eacg",
+        wealthChannel: "retail_wealth",
+        wealthUnit: "emerging_affluent",
         feeType: "total",
         productLine: "all",
       },
@@ -289,18 +289,18 @@ function buildEacgStubFacts(row: CountrySeed): SeedFact[] {
 
 async function seedCountry(ctx: MutationCtx, row: CountrySeed): Promise<number> {
   const allBookFacts = buildAllBookFacts(row);
-  const eacgFacts = buildEacgStubFacts(row);
+  const emergingAffluentFacts = buildEmergingAffluentStubFacts(row);
 
   const allBookInserted = await insertScopedFacts(ctx, row, allBookFacts, {
     clientGroup: "all",
     wealthUnit: "all",
   });
-  const eacgInserted = await insertScopedFacts(ctx, row, eacgFacts, {
-    clientGroup: "eacg",
-    wealthUnit: "eacg",
+  const emergingAffluentInserted = await insertScopedFacts(ctx, row, emergingAffluentFacts, {
+    clientGroup: "emerging_affluent",
+    wealthUnit: "emerging_affluent",
   });
 
-  return allBookInserted + eacgInserted;
+  return allBookInserted + emergingAffluentInserted;
 }
 
 // Synthetic demo values (invented; not real bank results).
@@ -371,7 +371,7 @@ export const seedAseanStubs = mutation({
       const existing = await ctx.db
         .query("facts")
         .withIndex("by_country_segment", (q) =>
-          q.eq("countryCode", country.countryCode).eq("segment", "pfs"),
+          q.eq("countryCode", country.countryCode).eq("segment", "personal_banking"),
         )
         .collect();
       for (const row of existing) {

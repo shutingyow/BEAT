@@ -83,10 +83,10 @@ What's driving the NII miss group-wide?
 ```
 
 ```
-How is group GPB wealth tracking?
+How is group Private Wealth tracking?
 ```
 
-*(GPB is Mar 2026 data — mention period if asked)*
+*(Private Wealth is Mar 2026 data — mention period if asked)*
 
 ### Persona contrast (optional)
 
@@ -109,7 +109,7 @@ Any concerning shifts in affluent customer behaviour across ASEAN?
 | “ASEAN retail below plan” | “**Apex Retail** below plan MTD” |
 | “What is it caused by?” | “What root causes explain the **Apex Retail NII miss**?” |
 | “How do we solve it?” | “What actions should we prioritize to close the **Apex Retail plan gap**?” |
-| “EACG across ASEAN” | Stay at group level, or “Malaysia cards…” |
+| “Emerging Affluent across ASEAN” | Stay at group level, or “Malaysia cards…” |
 
 ## Function walkthrough
 
@@ -120,10 +120,10 @@ Any concerning shifts in affluent customer behaviour across ASEAN?
 | What caused the miss? | `get_root_causes` | Drivers tied to narrative/pricing |
 | How do we solve / prioritize? | `get_recommended_actions` | 2–3 prioritized playbooks |
 | Show me a dashboard… | `create_dashboard_link` | Fresh `/d/...` link (24h TTL) |
-| Group GPB wealth… | `get_gpb_wealth` | PB wealth at GROUP (Mar window) |
+| Group Private Wealth… | `get_private_wealth` | Private Bank wealth at GROUP (Mar window) |
 | `/sources` | last-turn provenance | Lineage for the prior answer |
 
-**Alex (`group`)** can use the full retail toolkit. Other personas narrow the lens (e.g. Morgan ≈ GPB-only).
+**Alex (`group`)** can use the full retail toolkit. Other personas narrow the lens (e.g. Morgan ≈ Private Wealth-only).
 
 ## Soft close
 

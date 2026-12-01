@@ -15,14 +15,14 @@ const countryCodeValidator = v.union(
   v.literal("GROUP"),
 );
 const segmentValidator = v.union(
-  v.literal("pfs"),
+  v.literal("personal_banking"),
   v.literal("private_banking"),
   v.literal("group"),
 );
 const clientGroupValidator = v.union(
   v.literal("all"),
-  v.literal("acg"),
-  v.literal("eacg"),
+  v.literal("affluent"),
+  v.literal("emerging_affluent"),
   v.literal("hnw"),
 );
 const periodTypeValidator = v.union(v.literal("month"), v.literal("ytd"));
@@ -57,12 +57,12 @@ const currencyValidator = v.union(
   v.literal("IDR"),
   v.literal("VND"),
 );
-const wealthChannelValidator = v.union(v.literal("gpb"), v.literal("gpfs"));
+const wealthChannelValidator = v.union(v.literal("private_wealth"), v.literal("retail_wealth"));
 const wealthUnitValidator = v.union(
-  v.literal("pb"),
-  v.literal("pcg"),
-  v.literal("acg"),
-  v.literal("eacg"),
+  v.literal("private_bank"),
+  v.literal("private_client"),
+  v.literal("affluent"),
+  v.literal("emerging_affluent"),
   v.literal("all"),
 );
 

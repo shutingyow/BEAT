@@ -126,7 +126,7 @@ export interface PerformanceVsPlanResult {
   lens: PersonaLens;
   period: Period;
   asOf: string;
-  dataSource?: "convex_pfs_facts";
+  dataSource?: "convex_personal_banking_facts";
   datasetLabel?: string;
   metricDefinition?: string;
   countries: CountryPerformance[];
@@ -184,13 +184,13 @@ export interface Provenance {
   toolName: string;
   scope: {
     countryCode?: CountryCode;
-    segment?: "pfs" | "private_banking" | "group";
+    segment?: "personal_banking" | "private_banking" | "group";
     periodKey?: string;
     periodType?: "month" | "ytd";
     scenario?: "actual" | "budget" | "prior_ytd";
-    wealthChannel?: "gpb" | "gpfs";
-    wealthUnit?: "pb" | "pcg" | "acg" | "eacg" | "all";
-    clientGroup?: "all" | "acg" | "eacg" | "hnw";
+    wealthChannel?: "private_wealth" | "retail_wealth";
+    wealthUnit?: "private_bank" | "private_client" | "affluent" | "emerging_affluent" | "all";
+    clientGroup?: "all" | "affluent" | "emerging_affluent" | "hnw";
   };
   asOf: string;
   currency?: string;
@@ -271,7 +271,7 @@ export interface PlanVarianceAnalysisResult {
   lens: PersonaLens;
   period: Period;
   asOf: string;
-  dataSource?: "convex_pfs_facts";
+  dataSource?: "convex_personal_banking_facts";
   datasetLabel?: string;
   metricDefinition?: string;
   scope: "group" | "country" | "product";
@@ -326,53 +326,53 @@ export interface RecommendedActionsResult {
   provenance?: Provenance[];
 }
 
-export interface PfsMetricFactRow {
+export interface PersonalBankingMetricFactRow {
   metricKey: string;
   label: string;
   value: number;
   unit: "lcy_m" | "lcy_b" | "sgd_m" | "sgd_b" | "pct" | "bps" | "count" | "ratio";
-  clientGroup: "all" | "acg" | "eacg" | "hnw";
+  clientGroup: "all" | "affluent" | "emerging_affluent" | "hnw";
   budget?: number;
   priorYear?: number;
-  wealthChannel?: "gpb" | "gpfs";
-  wealthUnit?: "pb" | "pcg" | "acg" | "eacg" | "all";
+  wealthChannel?: "private_wealth" | "retail_wealth";
+  wealthUnit?: "private_bank" | "private_client" | "affluent" | "emerging_affluent" | "all";
   feeType?: string;
   productLine?: string;
   currency: "MYR" | "SGD" | "THB" | "IDR" | "VND";
 }
 
-export interface PfsScopedMetricsResult {
+export interface PersonalBankingScopedMetricsResult {
   countryCode: CountryCode;
-  segment: "pfs" | "private_banking" | "group";
+  segment: "personal_banking" | "private_banking" | "group";
   periodKey: string;
   periodType: "month" | "ytd";
   scenario: "actual" | "budget" | "prior_ytd";
   asOf: string;
-  rows: PfsMetricFactRow[];
+  rows: PersonalBankingMetricFactRow[];
   provenance?: Provenance[];
 }
 
-export interface PfsDepositNimResult {
+export interface PersonalBankingDepositNimResult {
   countryCode: CountryCode;
-  segment: "pfs" | "private_banking" | "group";
+  segment: "personal_banking" | "private_banking" | "group";
   periodKey: string;
   periodType: "month" | "ytd";
   scenario: "actual" | "budget" | "prior_ytd";
   asOf: string;
-  headline: PfsMetricFactRow[];
-  casaProductRates: PfsMetricFactRow[];
+  headline: PersonalBankingMetricFactRow[];
+  casaProductRates: PersonalBankingMetricFactRow[];
   provenance?: Provenance[];
 }
 
-export interface GpbWealthMetricsResult {
+export interface PrivateWealthMetricsResult {
   countryCode: CountryCode;
-  segment: "pfs" | "private_banking" | "group";
+  segment: "personal_banking" | "private_banking" | "group";
   periodKey: string;
   periodType: "month" | "ytd";
   scenario: "actual" | "budget" | "prior_ytd";
   asOf: string;
-  wealthChannel: "gpb";
-  wealthUnit: "pb" | "pcg" | "all";
-  rows: PfsMetricFactRow[];
+  wealthChannel: "private_wealth";
+  wealthUnit: "private_bank" | "private_client" | "all";
+  rows: PersonalBankingMetricFactRow[];
   provenance?: Provenance[];
 }

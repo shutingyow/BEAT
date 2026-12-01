@@ -48,14 +48,14 @@ Allowed values:
 
 ```text
 country_code:  MY, SG, TH, ID, VN, GROUP
-segment:       pfs, private_banking, group
-client_group:  all, acg, eacg, hnw
+segment:       personal_banking, private_banking, group
+client_group:  all, affluent, emerging_affluent, hnw
 scenario:      actual, budget, prior_ytd
 period_type:   month, ytd
 unit:          lcy_m, lcy_b, sgd_m, sgd_b, pct, bps, count, ratio
 currency:      MYR, SGD, THB, IDR, VND
-wealth_channel:gpb, gpfs, all
-wealth_unit:   pb, pcg, acg, eacg, all
+wealth_channel:private_wealth, retail_wealth, all
+wealth_unit:   private_bank, private_client, affluent, emerging_affluent, all
 freshness:     authoritative, stub, derived
 ```
 
@@ -164,11 +164,11 @@ models:
       - name: segment
         data_tests:
           - accepted_values:
-              values: [pfs, private_banking, group]
+              values: [personal_banking, private_banking, group]
       - name: client_group
         data_tests:
           - accepted_values:
-              values: [all, acg, eacg, hnw]
+              values: [all, affluent, emerging_affluent, hnw]
       - name: scenario
         data_tests:
           - accepted_values:
@@ -300,24 +300,24 @@ The matching result test recomputes every supported group ratio as `sum(numerato
 ```sql
 select *
 from {{ ref('fct_pulse_metric_values') }}
-where (wealth_channel = 'gpb' and (
+where (wealth_channel = 'private_wealth' and (
         segment <> 'private_banking'
-        or wealth_unit not in ('pb', 'pcg', 'all')
-        or client_group in ('acg', 'eacg')
+        or wealth_unit not in ('private_bank', 'private_client', 'all')
+        or client_group in ('affluent', 'emerging_affluent')
       ))
-   or (wealth_channel = 'gpfs' and (
-        wealth_unit in ('pb', 'pcg')
+   or (wealth_channel = 'retail_wealth' and (
+        wealth_unit in ('private_bank', 'private_client')
         or segment = 'private_banking'
       ))
-   or (client_group = 'acg' and wealth_unit not in ('acg', 'all'))
-   or (client_group = 'eacg' and wealth_unit not in ('eacg', 'all'))
+   or (client_group = 'affluent' and wealth_unit not in ('affluent', 'all'))
+   or (client_group = 'emerging_affluent' and wealth_unit not in ('emerging_affluent', 'all'))
 ```
 
 Add fixture assertions that:
 
-- GPB `all` equals PB plus PCG only where the catalog marks the metric additive.
-- GPFS never includes GPB rows.
-- ACG and EACG filters return disjoint canonical rows.
+- Private Wealth `all` equals Private Bank plus Private Client only where the catalog marks the metric additive.
+- Retail Wealth never includes Private Wealth rows.
+- Affluent and Emerging Affluent filters return disjoint canonical rows.
 - `GROUP` is a geographic rollup and is never interpreted as a client group.
 
 ### `assert_my_income_total_known_value.sql`
@@ -328,7 +328,7 @@ This check is conditional by design. Missing source data does not fail this test
 select *
 from {{ ref('fct_pulse_metric_values') }}
 where country_code = 'MY'
-  and segment = 'pfs'
+  and segment = 'personal_banking'
   and client_group = 'all'
   and metric_key = 'income_total'
   and period_key = '2026-04'
@@ -373,7 +373,7 @@ dbt sl query \
   --csv target/acceptance/my_income_total_ytd.csv
 ```
 
-If Apr-2026 exists, assert `income_total = 561.7` (synthetic seed value; see `convex/seed/pfsMalaysia.ts`), `currency = MYR`, and `unit = lcy_m`. A Jan-through-Apr query must return the latest reported YTD value for an Apr total. It must not sum YTD snapshots.
+If Apr-2026 exists, assert `income_total = 561.7` (synthetic seed value; see `convex/seed/personalBankingMalaysia.ts`), `currency = MYR`, and `unit = lcy_m`. A Jan-through-Apr query must return the latest reported YTD value for an Apr total. It must not sum YTD snapshots.
 
 ### Leaf and group money
 
@@ -408,13 +408,13 @@ Assert amount and percentage formulas against independent SQL, including a zero-
 
 ### Taxonomy and disclosure
 
-Run separate GPB, GPFS ACG, and GPFS EACG queries. Assert:
+Run separate Private Wealth, Retail Wealth Affluent, and Retail Wealth Emerging Affluent queries. Assert:
 
-- GPB results contain only PB, PCG, or GPB all-book rows.
-- GPFS results contain no PB or PCG rows.
-- ACG results contain no EACG rows, and the reverse.
-- MY EACG is `authoritative`.
-- SG, TH, ID, and VN EACG demo rows are `stub` unless replaced by an approved source.
+- Private Wealth results contain only Private Bank, Private Client, or Private Wealth all-book rows.
+- Retail Wealth results contain no Private Bank or Private Client rows.
+- Affluent results contain no Emerging Affluent rows, and the reverse.
+- MY Emerging Affluent is `authoritative`.
+- SG, TH, ID, and VN Emerging Affluent demo rows are `stub` unless replaced by an approved source.
 - `GROUP` is `derived` and reports the contributing disclosure mix.
 
 ## Convex semantic parity
@@ -424,13 +424,13 @@ Before cutover, export a frozen Convex fixture for every currently supported que
 - `getBusinessShape`
 - `getMomentum`
 - `getWealthMetrics`
-- `getGpbWealthMetrics`
+- `getPrivateWealthMetrics`
 - `getDepositNim`
 - `getLoanNim`
 - `getCreditCosts`
 - `getMetricTimeseries`
 
-Cover all available countries, `GROUP`, scenarios, period types, client groups, GPB/GPFS channels, and wealth units. Store request arguments and normalized response rows together.
+Cover all available countries, `GROUP`, scenarios, period types, client groups, Private Wealth/Retail Wealth channels, and wealth units. Store request arguments and normalized response rows together.
 
 Compare MetricFlow output after sorting by the canonical grain. Use these tolerances:
 
@@ -486,8 +486,8 @@ For a fixed request fixture, call the BEAT data adapter once with dbt selected a
 - MY Apr-2026 YTD business shape
 - ASEAN `GROUP` income and plan variance
 - one local-currency leaf per country
-- GPB all, PB, and PCG
-- GPFS ACG and EACG
+- Private Wealth all, Private Bank, and Private Client
+- Retail Wealth Affluent and Emerging Affluent
 - one additive money metric and one ratio
 - authoritative, stub, and derived provenance
 

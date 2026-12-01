@@ -46,8 +46,8 @@ values on every run) — don't commit it.
 ## No Convex credentials? Use the fixture
 
 For local testing (Neon, local Postgres, or DuckDB with the Postgres
-extension) you can load a small known-good fixture that mirrors the MY PFS
-seed (`convex/seed/pfsMalaysia.ts`, e.g. MY `income_total` 561.7 Apr YTD; synthetic demo data):
+extension) you can load a small known-good fixture that mirrors the MY Personal Banking
+seed (`convex/seed/personalBankingMalaysia.ts`, e.g. MY `income_total` 561.7 Apr YTD; synthetic demo data):
 
 ```bash
 psql "$DATABASE_URL" -f scripts/sync-convex-to-neon/ddl.sql

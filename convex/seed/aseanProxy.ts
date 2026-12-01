@@ -164,7 +164,7 @@ export const seedAseanProxy = mutation({
         .withIndex("by_scope_metric", (q) =>
           q
             .eq("countryCode", country)
-            .eq("segment", "pfs")
+            .eq("segment", "personal_banking")
             .eq("periodKey", "2026-04")
             .eq("periodType", "ytd")
             .eq("clientGroup", "all")
@@ -176,7 +176,7 @@ export const seedAseanProxy = mutation({
         .withIndex("by_scope_metric", (q) =>
           q
             .eq("countryCode", country)
-            .eq("segment", "pfs")
+            .eq("segment", "personal_banking")
             .eq("periodKey", "2026-04")
             .eq("periodType", "ytd")
             .eq("clientGroup", "all")
@@ -191,7 +191,7 @@ export const seedAseanProxy = mutation({
 
       if (!incomeActualRow || !incomeBudgetRow || !cirActualRow || !cirBudgetRow) {
         throw new Error(
-          `Missing required Convex facts for ${country}. Run MY/ASEAN PFS seeds first.`,
+          `Missing required Convex facts for ${country}. Run MY/ASEAN Personal Banking seeds first.`,
         );
       }
 

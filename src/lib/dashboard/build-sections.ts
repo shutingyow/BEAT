@@ -7,15 +7,16 @@ import type {
   DrilldownResult,
   MetricTriple,
   OperationalMetricsResult,
-  PfsDepositNimResult,
-  PfsMetricFactRow,
-  PfsScopedMetricsResult,
+  PersonalBankingDepositNimResult,
+  PersonalBankingMetricFactRow,
+  PersonalBankingScopedMetricsResult,
   PerformanceVsPlanResult,
   PricingInsightsResult,
   RootCauseAnalysisResult,
   Provenance,
 } from "@/lib/data/types";
 import { formatMetricKeys, getFreshnessLabel } from "@/lib/audit/report-catalog";
+import { humanizeKey } from "@/lib/data/labels";
 
 const BRAND_BLUE = "#1D4E89";
 const BRAND_RED = "#D1495B";
@@ -71,7 +72,7 @@ function formatMetricValue(value: number, decimals = 1): string {
   return value.toFixed(decimals);
 }
 
-function budgetVariancePct(row: PfsMetricFactRow): number | undefined {
+function budgetVariancePct(row: PersonalBankingMetricFactRow): number | undefined {
   if (typeof row.budget !== "number" || row.budget === 0) return undefined;
   return ((row.value - row.budget) / row.budget) * 100;
 }
@@ -99,14 +100,14 @@ function segmentCoverageNote(
   return " — limited coverage (stub)";
 }
 
-function pfsScopeLabel(
+function personalBankingScopeLabel(
   countryCode: CountryCode,
   clientGroup?: string,
   domain?: string,
 ): string {
   const market = COUNTRY_SCOPE_LABELS[countryCode] ?? countryCode;
   const segment =
-    clientGroup && clientGroup !== "all" ? ` ${clientGroup.toUpperCase()}` : "";
+    clientGroup && clientGroup !== "all" ? ` ${humanizeKey(clientGroup)}` : "";
   const topic = domain ? ` ${domain}` : "";
   const coverage = segmentCoverageNote(countryCode, clientGroup);
   return `${market}${segment}${topic}${coverage}`.trim();
@@ -117,7 +118,7 @@ function currencyContextLabel(countryCode: CountryCode, currency?: string): stri
   return `${currency ?? "LCY"} (${COUNTRY_SCOPE_LABELS[countryCode] ?? countryCode})`;
 }
 
-function formatPfsValue(row: PfsMetricFactRow): string {
+function formatPersonalBankingValue(row: PersonalBankingMetricFactRow): string {
   switch (row.unit) {
     case "pct":
       return `${row.value.toFixed(2)}%`;
@@ -139,9 +140,9 @@ function formatPfsValue(row: PfsMetricFactRow): string {
 }
 
 function pickMetricRow(
-  rows: PfsMetricFactRow[],
+  rows: PersonalBankingMetricFactRow[],
   metricKeys: string[],
-): PfsMetricFactRow | undefined {
+): PersonalBankingMetricFactRow | undefined {
   return rows.find((row) => metricKeys.includes(row.metricKey));
 }
 
@@ -429,7 +430,7 @@ export function operationsToDashboardSection(
 }
 
 export function businessShapeToDashboardSection(
-  result: PfsScopedMetricsResult,
+  result: PersonalBankingScopedMetricsResult,
 ): DashboardSection {
   const incomeKeys = [
     "income_mortgage",
@@ -450,21 +451,21 @@ export function businessShapeToDashboardSection(
   if (totalIncome) {
     metrics.push({
       label: `Total Income (${currencyContext})`,
-      value: formatPfsValue(totalIncome),
+      value: formatPersonalBankingValue(totalIncome),
       varianceVsPlan: budgetVariancePct(totalIncome),
     });
   }
   if (netProfit) {
     metrics.push({
       label: `Net Profit (${currencyContext})`,
-      value: formatPfsValue(netProfit),
+      value: formatPersonalBankingValue(netProfit),
       varianceVsPlan: budgetVariancePct(netProfit),
     });
   }
   if (cir) {
     metrics.push({
       label: "Cost-to-Income Ratio",
-      value: formatPfsValue(cir),
+      value: formatPersonalBankingValue(cir),
       varianceVsPlan: budgetVariancePct(cir),
     });
   }
@@ -498,10 +499,10 @@ export function businessShapeToDashboardSection(
       ],
       rows: result.rows.map((row) => ({
         metric: row.label,
-        actual: formatPfsValue(row),
+        actual: formatPersonalBankingValue(row),
         budget:
           typeof row.budget === "number"
-            ? formatPfsValue({ ...row, value: row.budget })
+            ? formatPersonalBankingValue({ ...row, value: row.budget })
             : "-",
         variance:
           typeof budgetVariancePct(row) === "number"
@@ -519,7 +520,7 @@ export function businessShapeToDashboardSection(
     },
     sectionSubtitle({
       period: result.periodKey,
-      scope: pfsScopeLabel(
+      scope: personalBankingScopeLabel(
         result.countryCode,
         result.rows[0]?.clientGroup,
         "business shape",
@@ -530,22 +531,23 @@ export function businessShapeToDashboardSection(
 }
 
 export function wealthMomentumToDashboardSection(params: {
-  momentum: PfsScopedMetricsResult;
-  wealth: PfsScopedMetricsResult;
+  momentum: PersonalBankingScopedMetricsResult;
+  wealth: PersonalBankingScopedMetricsResult;
 }): DashboardSection {
   const { momentum, wealth } = params;
   const allRows = [...momentum.rows, ...wealth.rows];
   const fees = pickMetricRow(allRows, [
-    "acg_fees_total",
-    "eacg_fees_total",
+    "affluent_fees_total",
+    "emerging_affluent_fees_total",
     "fees_total",
   ]);
-  const aum = pickMetricRow(allRows, ["acg_aum", "aum_total", "acg_invested_aum"]);
+  const aum = pickMetricRow(allRows, ["affluent_aum", "aum_total", "affluent_invested_aum"]);
   const rmProductivity = pickMetricRow(allRows, [
-    "acg_revenue_per_rm_tr_k",
-    "acg_revenue_per_rm_txn_k",
+    "affluent_revenue_per_rm_tr_k",
+    "affluent_revenue_per_rm_txn_k",
   ]);
-  const groupLabel = wealth.rows[0]?.clientGroup?.toUpperCase() ?? "ALL";
+  const rowClientGroup = wealth.rows[0]?.clientGroup;
+  const groupLabel = rowClientGroup ? humanizeKey(rowClientGroup) : "All";
   const currencyContext = currencyContextLabel(
     wealth.countryCode,
     wealth.rows[0]?.currency,
@@ -555,21 +557,21 @@ export function wealthMomentumToDashboardSection(params: {
   if (fees) {
     metrics.push({
       label: `${groupLabel} Wealth Fees (${currencyContext})`,
-      value: formatPfsValue(fees),
+      value: formatPersonalBankingValue(fees),
       varianceVsPlan: budgetVariancePct(fees),
     });
   }
   if (aum) {
     metrics.push({
       label: `${groupLabel} AUM (${currencyContext})`,
-      value: formatPfsValue(aum),
+      value: formatPersonalBankingValue(aum),
       varianceVsPlan: budgetVariancePct(aum),
     });
   }
   if (rmProductivity) {
     metrics.push({
       label: `${groupLabel} RM Productivity`,
-      value: formatPfsValue(rmProductivity),
+      value: formatPersonalBankingValue(rmProductivity),
       varianceVsPlan: budgetVariancePct(rmProductivity),
     });
   }
@@ -606,10 +608,10 @@ export function wealthMomentumToDashboardSection(params: {
     ],
     rows: wealth.rows.map((row) => ({
       metric: row.label,
-      actual: formatPfsValue(row),
+      actual: formatPersonalBankingValue(row),
       budget:
         typeof row.budget === "number"
-          ? formatPfsValue({ ...row, value: row.budget })
+          ? formatPersonalBankingValue({ ...row, value: row.budget })
           : "-",
       variance:
         typeof budgetVariancePct(row) === "number"
@@ -626,7 +628,7 @@ export function wealthMomentumToDashboardSection(params: {
     },
     sectionSubtitle({
       period: wealth.periodKey,
-      scope: pfsScopeLabel(
+      scope: personalBankingScopeLabel(
         wealth.countryCode,
         wealth.rows[0]?.clientGroup ?? momentum.rows[0]?.clientGroup,
         "wealth momentum",
@@ -637,7 +639,7 @@ export function wealthMomentumToDashboardSection(params: {
 }
 
 export function casaGrowthToDashboardSection(params: {
-  momentum: PfsScopedMetricsResult;
+  momentum: PersonalBankingScopedMetricsResult;
   performance?: PerformanceVsPlanResult;
 }): DashboardSection {
   const { momentum, performance } = params;
@@ -654,21 +656,21 @@ export function casaGrowthToDashboardSection(params: {
   if (depositsTotal) {
     metrics.push({
       label: `Total Deposits (${currencyContext})`,
-      value: formatPfsValue(depositsTotal),
+      value: formatPersonalBankingValue(depositsTotal),
       varianceVsPlan: budgetVariancePct(depositsTotal),
     });
   }
   if (depositsCasa) {
     metrics.push({
       label: `CASA Deposits (${currencyContext})`,
-      value: formatPfsValue(depositsCasa),
+      value: formatPersonalBankingValue(depositsCasa),
       varianceVsPlan: budgetVariancePct(depositsCasa),
     });
   }
   if (depositsCasaPct) {
     metrics.push({
       label: "CASA Mix",
-      value: formatPfsValue(depositsCasaPct),
+      value: formatPersonalBankingValue(depositsCasaPct),
       varianceVsPlan: budgetVariancePct(depositsCasaPct),
     });
   }
@@ -718,10 +720,10 @@ export function casaGrowthToDashboardSection(params: {
           ],
           rows: casaRows.map((row) => ({
             metric: row.label,
-            actual: formatPfsValue(row),
+            actual: formatPersonalBankingValue(row),
             budget:
               typeof row.budget === "number"
-                ? formatPfsValue({ ...row, value: row.budget })
+                ? formatPersonalBankingValue({ ...row, value: row.budget })
                 : "-",
             variance:
               typeof budgetVariancePct(row) === "number"
@@ -740,7 +742,7 @@ export function casaGrowthToDashboardSection(params: {
     },
     sectionSubtitle({
       period: momentum.periodKey,
-      scope: pfsScopeLabel(
+      scope: personalBankingScopeLabel(
         momentum.countryCode,
         momentum.rows[0]?.clientGroup,
         "CASA growth",
@@ -751,7 +753,7 @@ export function casaGrowthToDashboardSection(params: {
 }
 
 export function depositNimToDashboardSection(
-  result: PfsDepositNimResult,
+  result: PersonalBankingDepositNimResult,
 ): DashboardSection {
   const currencyContext = currencyContextLabel(
     result.countryCode,
@@ -782,7 +784,7 @@ export function depositNimToDashboardSection(
       ],
       rows: result.casaProductRates.map((row) => ({
         product: row.label,
-        rate: formatPfsValue(row),
+        rate: formatPersonalBankingValue(row),
       })),
     });
   }
@@ -791,7 +793,7 @@ export function depositNimToDashboardSection(
     {
     metrics: result.headline.slice(0, 3).map((row) => ({
       label: row.label,
-      value: formatPfsValue(row),
+      value: formatPersonalBankingValue(row),
       varianceVsPlan: budgetVariancePct(row),
     })),
     charts: charts.length ? charts : undefined,
@@ -799,7 +801,7 @@ export function depositNimToDashboardSection(
     },
     sectionSubtitle({
       period: result.periodKey,
-      scope: pfsScopeLabel(
+      scope: personalBankingScopeLabel(
         result.countryCode,
         result.headline[0]?.clientGroup,
         "deposit NIM",
@@ -810,7 +812,7 @@ export function depositNimToDashboardSection(
 }
 
 export function loanNimToDashboardSection(
-  result: PfsScopedMetricsResult,
+  result: PersonalBankingScopedMetricsResult,
 ): DashboardSection {
   const rows = result.rows.filter((row) => /loan_nim_/i.test(row.metricKey));
   const total = pickMetricRow(rows, ["loan_nim_total_pct"]);
@@ -820,7 +822,7 @@ export function loanNimToDashboardSection(
       ? [
           {
             label: "Loan NIM - Total",
-            value: formatPfsValue(total),
+            value: formatPersonalBankingValue(total),
             varianceVsPlan: budgetVariancePct(total),
           },
         ]
@@ -842,14 +844,14 @@ export function loanNimToDashboardSection(
     },
     sectionSubtitle({
       period: result.periodKey,
-      scope: pfsScopeLabel(result.countryCode, result.rows[0]?.clientGroup, "loan NIM"),
+      scope: personalBankingScopeLabel(result.countryCode, result.rows[0]?.clientGroup, "loan NIM"),
       provenance: result.provenance,
     }),
   );
 }
 
 export function creditCostsToDashboardSection(
-  result: PfsScopedMetricsResult,
+  result: PersonalBankingScopedMetricsResult,
 ): DashboardSection {
   const tcc = pickMetricRow(result.rows, ["tcc_bps"]);
   const secured = pickMetricRow(result.rows, ["secured_ncl_sp_m"]);
@@ -863,27 +865,27 @@ export function creditCostsToDashboardSection(
   if (tcc) {
     metrics.push({
       label: "Total Credit Cost",
-      value: formatPfsValue(tcc),
+      value: formatPersonalBankingValue(tcc),
       varianceVsPlan: budgetVariancePct(tcc),
     });
   }
   if (secured) {
     metrics.push({
       label: `Secured NCL/SP (${currencyContext})`,
-      value: formatPfsValue(secured),
+      value: formatPersonalBankingValue(secured),
       varianceVsPlan: budgetVariancePct(secured),
     });
   }
   if (unsecured) {
     metrics.push({
       label: `Unsecured NCL/SP (${currencyContext})`,
-      value: formatPfsValue(unsecured),
+      value: formatPersonalBankingValue(unsecured),
       varianceVsPlan: budgetVariancePct(unsecured),
     });
   }
 
   const stackRows = [secured, unsecured].filter(
-    (row): row is PfsMetricFactRow => Boolean(row),
+    (row): row is PersonalBankingMetricFactRow => Boolean(row),
   );
   const charts: DashboardChart[] = stackRows.length
     ? [
@@ -911,7 +913,7 @@ export function creditCostsToDashboardSection(
     },
     sectionSubtitle({
       period: result.periodKey,
-      scope: pfsScopeLabel(
+      scope: personalBankingScopeLabel(
         result.countryCode,
         result.rows[0]?.clientGroup,
         "credit costs",

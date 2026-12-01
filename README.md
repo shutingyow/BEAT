@@ -4,7 +4,7 @@
 
 Built for demo and prototype use with synthetic ASEAN retail data across Singapore, Malaysia, Thailand, Indonesia, and Vietnam.
 
-> **Public demo disclaimer:** BEAT is an independent portfolio project. **Apex Retail Banking** is a fictional bank. All people, metrics, segments, and market data are synthetic and not affiliated with any real financial institution. Segment labels such as ACG, EACG, GPB, and GPFS are demo taxonomies (e.g. Affluent, Emerging Affluent, Private Wealth, Mass Affluent Wealth). See [docs/public-demo-disclaimer.md](./docs/public-demo-disclaimer.md).
+> **Public demo disclaimer:** BEAT is an independent portfolio project. **Apex Retail Banking** is a fictional bank. All people, metrics, segments, and market data are synthetic and not affiliated with any real financial institution. Segment labels such as Personal Banking, Retail Wealth, Private Wealth, Affluent, and Emerging Affluent are fictional demo taxonomies. See [docs/public-demo-disclaimer.md](./docs/public-demo-disclaimer.md).
 
 ## Quick start
 
@@ -87,7 +87,7 @@ Switch in Telegram with `/persona <name>` (e.g. `/persona sam`).
 | ID | Name | Role |
 |----|------|------|
 | `group` | Alex | Regional Retail Head |
-| `pfs` | Jordan | Consumer Banking Head |
+| `personal_banking` | Jordan | Consumer Banking Head |
 | `private_banking` | Morgan | Private Banking Head |
 | `marketing` | Sam | Marketing Head |
 | `operations` | Avery | COO |

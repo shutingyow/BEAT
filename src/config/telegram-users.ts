@@ -16,7 +16,7 @@ function loadTelegramUserMap(): Record<string, PersonaId> {
     const parsed = JSON.parse(raw) as Record<string, string>;
     const valid: PersonaId[] = [
       "group",
-      "pfs",
+      "personal_banking",
       "private_banking",
       "marketing",
       "operations",

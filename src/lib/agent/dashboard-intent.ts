@@ -23,7 +23,7 @@ export interface InferredDashboardFlags {
 }
 
 type CountryCode = "SG" | "MY" | "TH" | "ID" | "VN" | "GROUP";
-export type PfsClientGroup = "all" | "acg" | "eacg" | "hnw";
+export type PersonalBankingClientGroup = "all" | "affluent" | "emerging_affluent" | "hnw";
 
 export interface DashboardScopeInference {
   countryCode?: CountryCode;
@@ -77,11 +77,11 @@ const COUNTRY_PATTERNS: Array<{ code: Exclude<CountryCode, "GROUP">; pattern: Re
 
 const GROUP_PATTERNS =
   /\b(group(?:\s+retail)?|asean(?:\s+retail)?|regional|rollup|consolidated)\b/i;
-const EACG_PATTERNS = /\b(eacg|ea\s*segment|emerging affluent)\b/i;
-const ACG_PATTERNS = /\b(acg|affluent(?:\s+segment)?)\b/i;
+const EMERGING_AFFLUENT_PATTERNS = /\b(emerging_affluent|ea\s*segment|emerging affluent)\b/i;
+const AFFLUENT_PATTERNS = /\b(affluent(?:\s+segment)?)\b/i;
 const HNW_PATTERNS = /\b(hnw|high[-\s]?net[-\s]?worth)\b/i;
 
-export const ASEAN_PFS_COUNTRIES: Array<Exclude<CountryCode, "GROUP">> = [
+export const ASEAN_PERSONAL_BANKING_COUNTRIES: Array<Exclude<CountryCode, "GROUP">> = [
   "MY",
   "SG",
   "TH",
@@ -103,9 +103,9 @@ export function inferCountryFromText(message: string): CountryCode | undefined {
 
 export function inferClientGroupFromText(
   message: string,
-): PfsClientGroup | undefined {
-  if (EACG_PATTERNS.test(message)) return "eacg";
-  if (ACG_PATTERNS.test(message)) return "acg";
+): PersonalBankingClientGroup | undefined {
+  if (EMERGING_AFFLUENT_PATTERNS.test(message)) return "emerging_affluent";
+  if (AFFLUENT_PATTERNS.test(message)) return "affluent";
   if (HNW_PATTERNS.test(message)) return "hnw";
   return undefined;
 }
@@ -113,7 +113,7 @@ export function inferClientGroupFromText(
 export function inferClientGroupWithHistory(params: {
   message: string;
   conversationHistory?: Array<{ role: "user" | "assistant"; content: string }>;
-}): PfsClientGroup | undefined {
+}): PersonalBankingClientGroup | undefined {
   const current = inferClientGroupFromText(stripPollLogPrefix(params.message));
   if (current) return current;
 
@@ -135,12 +135,12 @@ export function inferPeriodLabelFromText(message: string): string | undefined {
   return undefined;
 }
 
-export function clientGroupLabel(clientGroup?: PfsClientGroup): string | undefined {
+export function clientGroupLabel(clientGroup?: PersonalBankingClientGroup): string | undefined {
   switch (clientGroup) {
-    case "acg":
-      return "ACG";
-    case "eacg":
-      return "EACG";
+    case "affluent":
+      return "Affluent";
+    case "emerging_affluent":
+      return "Emerging Affluent";
     case "hnw":
       return "HNW";
     default:
@@ -151,7 +151,7 @@ export function clientGroupLabel(clientGroup?: PfsClientGroup): string | undefin
 /** Compose executive dashboard title: market · segment · domain · period */
 export function buildDashboardTitle(params: {
   scopeLabel?: string;
-  clientGroup?: PfsClientGroup;
+  clientGroup?: PersonalBankingClientGroup;
   domainLabel: string;
   periodLabel?: string;
 }): string {
@@ -210,9 +210,9 @@ function resolveNamedCountry(params: {
   return undefined;
 }
 
-/** Segment (EACG/ACG/HNW) ask with no named market → ASEAN per-country + GROUP rollup. */
+/** Segment (Emerging Affluent/Affluent/HNW) ask with no named market → ASEAN per-country + GROUP rollup. */
 export function wantsAseanSegmentBundle(params: {
-  clientGroup?: PfsClientGroup;
+  clientGroup?: PersonalBankingClientGroup;
   requestedCountryCode?: CountryCode;
   messageCountry?: CountryCode;
   historyCountry?: CountryCode;
@@ -231,13 +231,13 @@ export function inferWealthScope(params: {
   message: string;
   requestedCountryCode?: CountryCode;
   conversationHistory?: Array<{ role: "user" | "assistant"; content: string }>;
-}): { countryCode?: CountryCode; clientGroup?: PfsClientGroup; wealthChannel?: "gpfs" } {
+}): { countryCode?: CountryCode; clientGroup?: PersonalBankingClientGroup; wealthChannel?: "retail_wealth" } {
   const current = stripPollLogPrefix(params.message);
   const currentClientGroup = inferClientGroupFromText(current);
   const currentCountry = inferCountryFromText(current);
   const historyCountry = inferHistoryCountry(params.conversationHistory);
 
-  let historyClientGroup: PfsClientGroup | undefined;
+  let historyClientGroup: PersonalBankingClientGroup | undefined;
   if (params.conversationHistory?.length) {
     for (let i = params.conversationHistory.length - 1; i >= 0; i -= 1) {
       const entry = params.conversationHistory[i];
@@ -265,7 +265,7 @@ export function inferWealthScope(params: {
     return {
       countryCode: namedCountry,
       clientGroup,
-      wealthChannel: clientGroup ? "gpfs" : undefined,
+      wealthChannel: clientGroup ? "retail_wealth" : undefined,
     };
   }
 
@@ -274,20 +274,20 @@ export function inferWealthScope(params: {
       return {
         countryCode: undefined,
         clientGroup,
-        wealthChannel: "gpfs",
+        wealthChannel: "retail_wealth",
       };
     }
     return {
       countryCode: "GROUP",
       clientGroup,
-      wealthChannel: clientGroup ? "gpfs" : undefined,
+      wealthChannel: clientGroup ? "retail_wealth" : undefined,
     };
   }
 
   return {
     countryCode: undefined,
     clientGroup,
-    wealthChannel: clientGroup ? "gpfs" : undefined,
+    wealthChannel: clientGroup ? "retail_wealth" : undefined,
   };
 }
 
@@ -396,7 +396,7 @@ export function inferDashboardScope(params: {
   message: string;
   lens: string;
   requestedCountryCode?: CountryCode;
-  clientGroup?: PfsClientGroup;
+  clientGroup?: PersonalBankingClientGroup;
   conversationHistory?: Array<{ role: "user" | "assistant"; content: string }>;
 }): DashboardScopeInference {
   const current = stripPollLogPrefix(params.message);
@@ -430,7 +430,7 @@ export function inferDashboardScope(params: {
 
   if ((explicitGroupAsk || groupAskedNow) && segmentSpecificAsk) {
     return {
-      countries: [...ASEAN_PFS_COUNTRIES],
+      countries: [...ASEAN_PERSONAL_BANKING_COUNTRIES],
       scopeLabel: "ASEAN",
       includeGroupRollup: true,
     };
@@ -445,7 +445,7 @@ export function inferDashboardScope(params: {
 
   if (segmentSpecificAsk) {
     return {
-      countries: [...ASEAN_PFS_COUNTRIES],
+      countries: [...ASEAN_PERSONAL_BANKING_COUNTRIES],
       scopeLabel: "ASEAN",
       includeGroupRollup: true,
     };
@@ -461,10 +461,10 @@ export function inferDashboardScope(params: {
   return {};
 }
 
-/** True when the user explicitly asks for mass/affluent/privilege segment health — not ACG/EACG client-group labels. */
+/** True when the user explicitly asks for mass/affluent/privilege segment health — not Affluent/Emerging Affluent client-group labels. */
 export function wantsExplicitCustomerSegmentDashboard(
   message: string,
-  clientGroup?: PfsClientGroup,
+  clientGroup?: PersonalBankingClientGroup,
 ): boolean {
   const text = stripPollLogPrefix(message).toLowerCase();
   if (
@@ -475,14 +475,14 @@ export function wantsExplicitCustomerSegmentDashboard(
     return true;
   }
   if (
-    clientGroup === "eacg" &&
+    clientGroup === "emerging_affluent" &&
     /\bmass\b/.test(text) &&
     /\b(churn|nps|digital|segment|customer)\b/.test(text)
   ) {
     return true;
   }
   if (
-    clientGroup === "acg" &&
+    clientGroup === "affluent" &&
     /\b(affluent|privilege)\b/.test(text) &&
     /\b(churn|nps|digital|segment|customer)\b/.test(text)
   ) {
@@ -490,20 +490,20 @@ export function wantsExplicitCustomerSegmentDashboard(
   }
   if (
     /\b(mass|affluent|privilege)\b/.test(text) &&
-    !EACG_PATTERNS.test(text) &&
-    !ACG_PATTERNS.test(text)
+    !EMERGING_AFFLUENT_PATTERNS.test(text) &&
+    !AFFLUENT_PATTERNS.test(text)
   ) {
     return true;
   }
   return false;
 }
 
-/** EACG client-group ask without a more specific domain → business momentum (deposits/CASA + wealth fees). */
-export function inferEacgBusinessMomentumDefault(message: string): boolean {
+/** Emerging Affluent client-group ask without a more specific domain → business momentum (deposits/CASA + wealth fees). */
+export function inferEmergingAffluentBusinessMomentumDefault(message: string): boolean {
   const text = stripPollLogPrefix(message).toLowerCase();
   return (
-    EACG_PATTERNS.test(text) &&
-    !wantsExplicitCustomerSegmentDashboard(text, "eacg") &&
+    EMERGING_AFFLUENT_PATTERNS.test(text) &&
+    !wantsExplicitCustomerSegmentDashboard(text, "emerging_affluent") &&
     !/\b(pricing|operation|root cause|business shape|deposit nim|loan nim|credit cost|performance vs plan)\b/.test(
       text,
     )
@@ -514,7 +514,7 @@ export function applyClientGroupDashboardPolicy(params: {
   flags: DashboardSectionFlags;
   requiredDomains: DashboardDomain[];
   titleSuffix: string;
-  clientGroup?: PfsClientGroup;
+  clientGroup?: PersonalBankingClientGroup;
   message?: string;
   explicitIncludeSegments?: boolean;
 }): DashboardSectionInference {
@@ -613,11 +613,11 @@ export function applyClientGroupDashboardPolicy(params: {
 
   const explicitSegmentAsk = wantsExplicitCustomerSegmentDashboard(message, clientGroup);
 
-  if (clientGroup === "eacg") {
+  if (clientGroup === "emerging_affluent") {
     if (!explicitSegmentAsk) {
       disable("segments");
     }
-    if (inferEacgBusinessMomentumDefault(message)) {
+    if (inferEmergingAffluentBusinessMomentumDefault(message)) {
       disable("performance");
       enable("casa_growth");
       enable("wealth_momentum");
@@ -634,7 +634,7 @@ export function applyClientGroupDashboardPolicy(params: {
     return { flags, titleSuffix, requiredDomains };
   }
 
-  if (clientGroup === "acg") {
+  if (clientGroup === "affluent") {
     if (flags.include_segments || explicitSegmentAsk) {
       titleSuffix = "Affluent Segment Health";
     } else if (
@@ -672,7 +672,7 @@ export function inferDashboardFlags(message: string): InferredDashboardFlags {
 
 export function inferDashboardSections(message: string): DashboardSectionInference {
   const text = stripPollLogPrefix(message).toLowerCase();
-  const hasSegmentTag = /\b(acg|eacg|ea\s*segment|emerging affluent|hnw)\b/.test(text);
+  const hasSegmentTag = /\b(affluent\s+(?:client\s+)?group|emerging_affluent|ea\s*segment|emerging affluent|hnw)\b/.test(text);
   const wantsSegmentHealth =
     /\b(churn|nps|digital adoption|cross[-\s]?sell)\b/.test(text) ||
     /\b(customer segments?|segment health|segment overview)\b/.test(text) ||
@@ -698,11 +698,11 @@ export function inferDashboardSections(message: string): DashboardSectionInferen
     ) ||
     (hasSegmentTag && /\bwealth\b/.test(text));
   const wantsBusinessMomentum =
-    (/\b(business momentum|segment momentum|pfs momentum|eacg drivers?)\b/.test(
+    (/\b(business momentum|segment momentum|personal[_ ]banking momentum|emerging[_ ]affluent drivers?)\b/.test(
       text,
     ) ||
       (hasSegmentTag &&
-        /\b(eacg|ea\s*segment|emerging affluent)\b/.test(text) &&
+        /\b(emerging_affluent|ea\s*segment|emerging affluent)\b/.test(text) &&
         !wantsSegmentHealth)) &&
     !wantsBusinessShape;
   const wantsDepositNim =

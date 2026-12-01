@@ -33,8 +33,8 @@ npm run convex:seed:all
 Individual seeds:
 
 ```bash
-npm run convex:seed:my-pfs
-npm run convex:seed:gpb-stubs
+npm run convex:seed:my-personal-banking
+npm run convex:seed:private-banking-stubs
 npm run convex:seed:asean-stubs
 npm run convex:seed:asean-proxy
 ```
@@ -50,12 +50,12 @@ npm run convex:seed:all:prod
 
 | Seed | What it loads |
 |------|----------------|
-| `pfsMalaysia` | MY PFS authoritative data (incl. EACG wealth) |
-| `gpbStubs` | GPB / group wealth synthetic stubs |
-| `aseanStubs` | SG/TH/ID/VN all-book + **EACG stub** momentum/wealth |
+| `personalBankingMalaysia` | MY Personal Banking authoritative data (incl. Emerging Affluent wealth) |
+| `privateBankingStubs` | Private Wealth / group wealth synthetic stubs |
+| `aseanStubs` | SG/TH/ID/VN all-book + **Emerging Affluent stub** momentum/wealth |
 | `aseanProxy` | ASEAN performance proxy tables |
 
-**MY EACG is authoritative** (`pfsMalaysia`). **SG/TH/ID/VN EACG** rows in `aseanStubs` are scaled stubs (~35% of all-book) for demo coverage only.
+**MY Emerging Affluent is authoritative** (`personalBankingMalaysia`). **SG/TH/ID/VN Emerging Affluent** rows in `aseanStubs` are scaled stubs (~35% of all-book) for demo coverage only.
 
 ---
 
@@ -77,5 +77,5 @@ See [vercel-deploy.md](./vercel-deploy.md) for webhook curl and smoke tests.
 
 ## Related
 
-- [EACG data coverage](./eacg-data-coverage.md) — which countries have authoritative vs stub EACG
+- [Emerging Affluent data coverage](./emerging-affluent-data-coverage.md) — which countries have authoritative vs stub Emerging Affluent
 - [Vercel deploy](./vercel-deploy.md) — full production setup

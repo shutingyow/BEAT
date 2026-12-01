@@ -114,7 +114,7 @@ export default function DashboardView({ payload }: DashboardViewProps) {
         {!hasSections && (
           <section className="beat-card p-6 text-sm text-muted">
             This dashboard link is valid, but no sections were generated. Request a
-            refreshed dashboard with a clearer scope (for example: &quot;Singapore PFS
+            refreshed dashboard with a clearer scope (for example: &quot;Singapore Personal Banking
             performance dashboard&quot;).
           </section>
         )}

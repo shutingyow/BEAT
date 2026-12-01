@@ -15,10 +15,10 @@ import type {
 const SEGMENT_GUIDANCE: Record<PersonaId, string> = {
   group:
     "Lead with behind-plan flags ranked by persona KPI hierarchy. Reference suggestedPlaybooks and driverHints when recommending actions.",
-  pfs:
-    "Jordan lens: prioritise cross_sell_rate and casa_growth_pct flags. Frame mass segment as EACG and affluent/privilege as ACG. Emphasise single-to-multi-product conversion and relationship-deepening playbooks.",
+  personal_banking:
+    "Jordan lens: prioritise cross_sell_rate and casa_growth_pct flags. Frame mass segment as Emerging Affluent and affluent/privilege as Affluent. Emphasise single-to-multi-product conversion and relationship-deepening playbooks.",
   private_banking:
-    "Morgan lens: prioritise cross_sell_rate and privilege segment flags. Tie gaps to PB #3 Singapore goal, portfolio pitching, and CIO product playbooks.",
+    "Morgan lens: prioritise cross_sell_rate and privilege segment flags. Tie gaps to Private Bank #3 Singapore goal, portfolio pitching, and CIO product playbooks.",
   marketing:
     "Sam lens: prioritise digital_adoption_pct outside SG and cross_sell_rate flags. Emphasise ASEAN digital push (MY, TH, ID, VN) and segment campaign activation.",
   operations:

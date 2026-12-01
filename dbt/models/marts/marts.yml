@@ -25,12 +25,12 @@ models:
         data_tests:
           - not_null
           - accepted_values:
-              values: ["pfs", "private_banking", "group"]
+              values: ["personal_banking", "private_banking", "group"]
       - name: client_group
         data_tests:
           - not_null
           - accepted_values:
-              values: ["all", "acg", "eacg", "hnw"]
+              values: ["all", "affluent", "emerging_affluent", "hnw"]
       - name: period_type
         data_tests:
           - not_null

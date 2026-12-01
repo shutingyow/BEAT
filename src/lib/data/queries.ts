@@ -7,7 +7,7 @@ import type {
   CustomerSegment,
   CustomerSegmentsResult,
   DrilldownResult,
-  GpbWealthMetricsResult,
+  PrivateWealthMetricsResult,
   DrilldownTopic,
   MetricTriple,
   NarrativeEvidence,
@@ -20,8 +20,8 @@ import type {
   PlanVarianceDriver,
   PricingInsight,
   PricingInsightsResult,
-  PfsDepositNimResult,
-  PfsScopedMetricsResult,
+  PersonalBankingDepositNimResult,
+  PersonalBankingScopedMetricsResult,
   ProductCode,
   ProductPerformance,
   RecommendedAction,
@@ -33,7 +33,7 @@ import type {
   WeeklyNarrativesResult,
 } from "@/lib/data/types";
 
-const PFS_PRODUCTS: ProductCode[] = [
+const PERSONAL_BANKING_PRODUCTS: ProductCode[] = [
   "deposits",
   "mortgages",
   "cards",
@@ -46,27 +46,27 @@ const CREDIT_PRODUCTS: ProductCode[] = [
   "cards",
 ];
 
-const DEFAULT_MY_PFS_SCOPE = {
+const DEFAULT_MY_PERSONAL_BANKING_SCOPE = {
   countryCode: "MY" as const,
-  segment: "pfs" as const,
+  segment: "personal_banking" as const,
   periodKey: "2026-04",
   periodType: "ytd" as const,
   scenario: "actual" as const,
 };
 
-const DEFAULT_GPB_SCOPE = {
+const DEFAULT_PRIVATE_WEALTH_SCOPE = {
   periodKey: "2026-03",
   periodType: "ytd" as const,
   scenario: "actual" as const,
 };
 
-function defaultPfsCountryCode(params?: {
+function defaultPersonalBankingCountryCode(params?: {
   countryCode?: CountryCode;
-  clientGroup?: "all" | "acg" | "eacg" | "hnw";
+  clientGroup?: "all" | "affluent" | "emerging_affluent" | "hnw";
 }): CountryCode {
   if (params?.countryCode) return params.countryCode;
   // Fallback when callers omit country; agent tools route segment asks to ASEAN bundle first.
-  return DEFAULT_MY_PFS_SCOPE.countryCode;
+  return DEFAULT_MY_PERSONAL_BANKING_SCOPE.countryCode;
 }
 
 function buildFreshness(countryCode?: CountryCode): "authoritative" | "stub" | "derived" {
@@ -118,8 +118,8 @@ function productsForLens(lens: PersonaLens): ProductCode[] | null {
     case "marketing":
     case "operations":
       return null;
-    case "pfs":
-      return PFS_PRODUCTS;
+    case "personal_banking":
+      return PERSONAL_BANKING_PRODUCTS;
     case "private_banking":
       return ["wealth"];
     case "credit":
@@ -136,7 +136,7 @@ function segmentsForLens(lens: PersonaLens): SegmentCode[] | null {
     case "marketing":
     case "group":
       return null;
-    case "pfs":
+    case "personal_banking":
     case "credit":
     case "operations":
       return null;
@@ -224,7 +224,7 @@ export async function getPerformanceVsPlan(params: {
     lens,
     period,
     asOf: performance.asOf,
-    dataSource: "convex_pfs_facts",
+    dataSource: "convex_personal_banking_facts",
     datasetLabel: "ASEAN retail performance (Convex facts, SGD)",
     metricDefinition:
       "revenue_sgd_m is derived from Convex income_total facts, normalized to SGD for cross-country comparison.",
@@ -234,7 +234,7 @@ export async function getPerformanceVsPlan(params: {
       buildProvenance({
         toolName: "get_performance_vs_plan",
         asOf: performance.asOf,
-        source: "convex_pfs_facts",
+        source: "convex_personal_banking_facts",
         metricKeys: [
           "revenue_sgd_m",
           "nii_sgd_m",
@@ -642,7 +642,7 @@ export async function analyzePlanVariance(params: {
     lens,
     period,
     asOf: perf.asOf,
-    dataSource: "convex_pfs_facts",
+    dataSource: "convex_personal_banking_facts",
     datasetLabel: "ASEAN retail variance view (Convex facts)",
     metricDefinition:
       "Headline variance is computed from Convex-derived revenue_sgd_m and aligned to income_total semantics.",
@@ -996,28 +996,28 @@ function requireConvexClient() {
   return convex;
 }
 
-export async function getPfsBusinessShape(params?: {
+export async function getPersonalBankingBusinessShape(params?: {
   countryCode?: CountryCode;
-  segment?: "pfs" | "private_banking" | "group";
+  segment?: "personal_banking" | "private_banking" | "group";
   periodKey?: string;
   periodType?: "month" | "ytd";
   scenario?: "actual" | "budget" | "prior_ytd";
-  clientGroup?: "all" | "acg" | "eacg" | "hnw";
-}): Promise<PfsScopedMetricsResult> {
+  clientGroup?: "all" | "affluent" | "emerging_affluent" | "hnw";
+}): Promise<PersonalBankingScopedMetricsResult> {
   const convex = requireConvexClient();
 
-  const periodKey = params?.periodKey ?? DEFAULT_MY_PFS_SCOPE.periodKey;
-  const countryCode = defaultPfsCountryCode({
+  const periodKey = params?.periodKey ?? DEFAULT_MY_PERSONAL_BANKING_SCOPE.periodKey;
+  const countryCode = defaultPersonalBankingCountryCode({
     countryCode: params?.countryCode,
     clientGroup: params?.clientGroup,
   });
 
-  const result = await convex.query(api.pfsMetrics.getBusinessShape, {
+  const result = await convex.query(api.personalBankingMetrics.getBusinessShape, {
     countryCode,
-    segment: params?.segment ?? DEFAULT_MY_PFS_SCOPE.segment,
+    segment: params?.segment ?? DEFAULT_MY_PERSONAL_BANKING_SCOPE.segment,
     periodKey,
-    periodType: params?.periodType ?? DEFAULT_MY_PFS_SCOPE.periodType,
-    scenario: params?.scenario ?? DEFAULT_MY_PFS_SCOPE.scenario,
+    periodType: params?.periodType ?? DEFAULT_MY_PERSONAL_BANKING_SCOPE.periodType,
+    scenario: params?.scenario ?? DEFAULT_MY_PERSONAL_BANKING_SCOPE.scenario,
     clientGroup: params?.clientGroup,
   });
   return {
@@ -1026,7 +1026,7 @@ export async function getPfsBusinessShape(params?: {
       buildProvenance({
         toolName: "get_business_shape",
         asOf: result.asOf,
-        source: "convex_pfs_facts",
+        source: "convex_personal_banking_facts",
         metricKeys: result.rows.map((row) => row.metricKey),
         currency: result.rows[0]?.currency,
         scope: {
@@ -1042,28 +1042,28 @@ export async function getPfsBusinessShape(params?: {
   };
 }
 
-export async function getPfsMomentum(params?: {
+export async function getPersonalBankingMomentum(params?: {
   countryCode?: CountryCode;
-  segment?: "pfs" | "private_banking" | "group";
+  segment?: "personal_banking" | "private_banking" | "group";
   periodKey?: string;
   periodType?: "month" | "ytd";
   scenario?: "actual" | "budget" | "prior_ytd";
-  clientGroup?: "all" | "acg" | "eacg" | "hnw";
-}): Promise<PfsScopedMetricsResult> {
+  clientGroup?: "all" | "affluent" | "emerging_affluent" | "hnw";
+}): Promise<PersonalBankingScopedMetricsResult> {
   const convex = requireConvexClient();
 
-  const periodKey = params?.periodKey ?? DEFAULT_MY_PFS_SCOPE.periodKey;
-  const countryCode = defaultPfsCountryCode({
+  const periodKey = params?.periodKey ?? DEFAULT_MY_PERSONAL_BANKING_SCOPE.periodKey;
+  const countryCode = defaultPersonalBankingCountryCode({
     countryCode: params?.countryCode,
     clientGroup: params?.clientGroup,
   });
 
-  const result = await convex.query(api.pfsMetrics.getMomentum, {
+  const result = await convex.query(api.personalBankingMetrics.getMomentum, {
     countryCode,
-    segment: params?.segment ?? DEFAULT_MY_PFS_SCOPE.segment,
+    segment: params?.segment ?? DEFAULT_MY_PERSONAL_BANKING_SCOPE.segment,
     periodKey,
-    periodType: params?.periodType ?? DEFAULT_MY_PFS_SCOPE.periodType,
-    scenario: params?.scenario ?? DEFAULT_MY_PFS_SCOPE.scenario,
+    periodType: params?.periodType ?? DEFAULT_MY_PERSONAL_BANKING_SCOPE.periodType,
+    scenario: params?.scenario ?? DEFAULT_MY_PERSONAL_BANKING_SCOPE.scenario,
     clientGroup: params?.clientGroup,
   });
   return {
@@ -1072,7 +1072,7 @@ export async function getPfsMomentum(params?: {
       buildProvenance({
         toolName: "get_wealth_momentum",
         asOf: result.asOf,
-        source: "convex_pfs_facts",
+        source: "convex_personal_banking_facts",
         metricKeys: result.rows.map((row) => row.metricKey),
         currency: result.rows[0]?.currency,
         scope: {
@@ -1088,28 +1088,28 @@ export async function getPfsMomentum(params?: {
   };
 }
 
-export async function getPfsWealthMetrics(params?: {
+export async function getPersonalBankingWealthMetrics(params?: {
   countryCode?: CountryCode;
-  segment?: "pfs" | "private_banking" | "group";
+  segment?: "personal_banking" | "private_banking" | "group";
   periodKey?: string;
   periodType?: "month" | "ytd";
   scenario?: "actual" | "budget" | "prior_ytd";
-  clientGroup?: "all" | "acg" | "eacg" | "hnw";
-}): Promise<PfsScopedMetricsResult> {
+  clientGroup?: "all" | "affluent" | "emerging_affluent" | "hnw";
+}): Promise<PersonalBankingScopedMetricsResult> {
   const convex = requireConvexClient();
 
-  const periodKey = params?.periodKey ?? DEFAULT_MY_PFS_SCOPE.periodKey;
-  const countryCode = defaultPfsCountryCode({
+  const periodKey = params?.periodKey ?? DEFAULT_MY_PERSONAL_BANKING_SCOPE.periodKey;
+  const countryCode = defaultPersonalBankingCountryCode({
     countryCode: params?.countryCode,
     clientGroup: params?.clientGroup,
   });
 
-  const result = await convex.query(api.pfsMetrics.getWealthMetrics, {
+  const result = await convex.query(api.personalBankingMetrics.getWealthMetrics, {
     countryCode,
-    segment: params?.segment ?? DEFAULT_MY_PFS_SCOPE.segment,
+    segment: params?.segment ?? DEFAULT_MY_PERSONAL_BANKING_SCOPE.segment,
     periodKey,
-    periodType: params?.periodType ?? DEFAULT_MY_PFS_SCOPE.periodType,
-    scenario: params?.scenario ?? DEFAULT_MY_PFS_SCOPE.scenario,
+    periodType: params?.periodType ?? DEFAULT_MY_PERSONAL_BANKING_SCOPE.periodType,
+    scenario: params?.scenario ?? DEFAULT_MY_PERSONAL_BANKING_SCOPE.scenario,
     clientGroup: params?.clientGroup,
   });
   return {
@@ -1118,7 +1118,7 @@ export async function getPfsWealthMetrics(params?: {
       buildProvenance({
         toolName: "get_wealth_momentum",
         asOf: result.asOf,
-        source: "convex_pfs_facts",
+        source: "convex_personal_banking_facts",
         metricKeys: result.rows.map((row) => row.metricKey),
         currency: result.rows[0]?.currency,
         scope: {
@@ -1128,37 +1128,37 @@ export async function getPfsWealthMetrics(params?: {
           periodType: result.periodType,
           scenario: result.scenario,
           clientGroup: result.rows[0]?.clientGroup,
-          wealthChannel: "gpfs",
+          wealthChannel: "retail_wealth",
         },
       }),
     ],
   };
 }
 
-export async function getGpbWealthMetrics(params?: {
+export async function getPrivateWealthMetrics(params?: {
   countryCode?: CountryCode;
   periodKey?: string;
   periodType?: "month" | "ytd";
   scenario?: "actual" | "budget" | "prior_ytd";
-  wealthUnit?: "pb" | "pcg" | "all";
-}): Promise<GpbWealthMetricsResult> {
+  wealthUnit?: "private_bank" | "private_client" | "all";
+}): Promise<PrivateWealthMetricsResult> {
   const convex = requireConvexClient();
-  const periodKey = params?.periodKey ?? DEFAULT_GPB_SCOPE.periodKey;
+  const periodKey = params?.periodKey ?? DEFAULT_PRIVATE_WEALTH_SCOPE.periodKey;
 
-  const result = await convex.query(api.pfsMetrics.getGpbWealthMetrics, {
+  const result = await convex.query(api.personalBankingMetrics.getPrivateWealthMetrics, {
     countryCode: params?.countryCode,
     periodKey,
-    periodType: params?.periodType ?? DEFAULT_GPB_SCOPE.periodType,
-    scenario: params?.scenario ?? DEFAULT_GPB_SCOPE.scenario,
+    periodType: params?.periodType ?? DEFAULT_PRIVATE_WEALTH_SCOPE.periodType,
+    scenario: params?.scenario ?? DEFAULT_PRIVATE_WEALTH_SCOPE.scenario,
     wealthUnit: params?.wealthUnit,
   });
   return {
     ...result,
     provenance: [
       buildProvenance({
-        toolName: "get_gpb_wealth",
+        toolName: "get_private_wealth",
         asOf: result.asOf,
-        source: "convex_pfs_facts",
+        source: "convex_personal_banking_facts",
         metricKeys: result.rows.map((row) => row.metricKey),
         currency: result.rows[0]?.currency,
         scope: {
@@ -1175,28 +1175,28 @@ export async function getGpbWealthMetrics(params?: {
   };
 }
 
-export async function getPfsDepositNim(params?: {
+export async function getPersonalBankingDepositNim(params?: {
   countryCode?: CountryCode;
-  segment?: "pfs" | "private_banking" | "group";
+  segment?: "personal_banking" | "private_banking" | "group";
   periodKey?: string;
   periodType?: "month" | "ytd";
   scenario?: "actual" | "budget" | "prior_ytd";
-  clientGroup?: "all" | "acg" | "eacg" | "hnw";
-}): Promise<PfsDepositNimResult> {
+  clientGroup?: "all" | "affluent" | "emerging_affluent" | "hnw";
+}): Promise<PersonalBankingDepositNimResult> {
   const convex = requireConvexClient();
 
-  const periodKey = params?.periodKey ?? DEFAULT_MY_PFS_SCOPE.periodKey;
-  const countryCode = defaultPfsCountryCode({
+  const periodKey = params?.periodKey ?? DEFAULT_MY_PERSONAL_BANKING_SCOPE.periodKey;
+  const countryCode = defaultPersonalBankingCountryCode({
     countryCode: params?.countryCode,
     clientGroup: params?.clientGroup,
   });
 
-  const result = await convex.query(api.pfsMetrics.getDepositNim, {
+  const result = await convex.query(api.personalBankingMetrics.getDepositNim, {
     countryCode,
-    segment: params?.segment ?? DEFAULT_MY_PFS_SCOPE.segment,
+    segment: params?.segment ?? DEFAULT_MY_PERSONAL_BANKING_SCOPE.segment,
     periodKey,
-    periodType: params?.periodType ?? DEFAULT_MY_PFS_SCOPE.periodType,
-    scenario: params?.scenario ?? DEFAULT_MY_PFS_SCOPE.scenario,
+    periodType: params?.periodType ?? DEFAULT_MY_PERSONAL_BANKING_SCOPE.periodType,
+    scenario: params?.scenario ?? DEFAULT_MY_PERSONAL_BANKING_SCOPE.scenario,
     clientGroup: params?.clientGroup,
   });
   return {
@@ -1205,7 +1205,7 @@ export async function getPfsDepositNim(params?: {
       buildProvenance({
         toolName: "get_deposit_nim",
         asOf: result.asOf,
-        source: "convex_pfs_facts",
+        source: "convex_personal_banking_facts",
         metricKeys: [
           ...result.headline.map((row) => row.metricKey),
           ...result.casaProductRates.map((row) => row.metricKey),
@@ -1223,28 +1223,28 @@ export async function getPfsDepositNim(params?: {
   };
 }
 
-export async function getPfsLoanNim(params?: {
+export async function getPersonalBankingLoanNim(params?: {
   countryCode?: CountryCode;
-  segment?: "pfs" | "private_banking" | "group";
+  segment?: "personal_banking" | "private_banking" | "group";
   periodKey?: string;
   periodType?: "month" | "ytd";
   scenario?: "actual" | "budget" | "prior_ytd";
-  clientGroup?: "all" | "acg" | "eacg" | "hnw";
-}): Promise<PfsScopedMetricsResult> {
+  clientGroup?: "all" | "affluent" | "emerging_affluent" | "hnw";
+}): Promise<PersonalBankingScopedMetricsResult> {
   const convex = requireConvexClient();
 
-  const periodKey = params?.periodKey ?? DEFAULT_MY_PFS_SCOPE.periodKey;
-  const countryCode = defaultPfsCountryCode({
+  const periodKey = params?.periodKey ?? DEFAULT_MY_PERSONAL_BANKING_SCOPE.periodKey;
+  const countryCode = defaultPersonalBankingCountryCode({
     countryCode: params?.countryCode,
     clientGroup: params?.clientGroup,
   });
 
-  const result = await convex.query(api.pfsMetrics.getLoanNim, {
+  const result = await convex.query(api.personalBankingMetrics.getLoanNim, {
     countryCode,
-    segment: params?.segment ?? DEFAULT_MY_PFS_SCOPE.segment,
+    segment: params?.segment ?? DEFAULT_MY_PERSONAL_BANKING_SCOPE.segment,
     periodKey,
-    periodType: params?.periodType ?? DEFAULT_MY_PFS_SCOPE.periodType,
-    scenario: params?.scenario ?? DEFAULT_MY_PFS_SCOPE.scenario,
+    periodType: params?.periodType ?? DEFAULT_MY_PERSONAL_BANKING_SCOPE.periodType,
+    scenario: params?.scenario ?? DEFAULT_MY_PERSONAL_BANKING_SCOPE.scenario,
     clientGroup: params?.clientGroup,
   });
   return {
@@ -1253,7 +1253,7 @@ export async function getPfsLoanNim(params?: {
       buildProvenance({
         toolName: "get_loan_nim",
         asOf: result.asOf,
-        source: "convex_pfs_facts",
+        source: "convex_personal_banking_facts",
         metricKeys: result.rows.map((row) => row.metricKey),
         currency: result.rows[0]?.currency,
         scope: {
@@ -1269,28 +1269,28 @@ export async function getPfsLoanNim(params?: {
   };
 }
 
-export async function getPfsCreditCosts(params?: {
+export async function getPersonalBankingCreditCosts(params?: {
   countryCode?: CountryCode;
-  segment?: "pfs" | "private_banking" | "group";
+  segment?: "personal_banking" | "private_banking" | "group";
   periodKey?: string;
   periodType?: "month" | "ytd";
   scenario?: "actual" | "budget" | "prior_ytd";
-  clientGroup?: "all" | "acg" | "eacg" | "hnw";
-}): Promise<PfsScopedMetricsResult> {
+  clientGroup?: "all" | "affluent" | "emerging_affluent" | "hnw";
+}): Promise<PersonalBankingScopedMetricsResult> {
   const convex = requireConvexClient();
 
-  const periodKey = params?.periodKey ?? DEFAULT_MY_PFS_SCOPE.periodKey;
-  const countryCode = defaultPfsCountryCode({
+  const periodKey = params?.periodKey ?? DEFAULT_MY_PERSONAL_BANKING_SCOPE.periodKey;
+  const countryCode = defaultPersonalBankingCountryCode({
     countryCode: params?.countryCode,
     clientGroup: params?.clientGroup,
   });
 
-  const result = await convex.query(api.pfsMetrics.getCreditCosts, {
+  const result = await convex.query(api.personalBankingMetrics.getCreditCosts, {
     countryCode,
-    segment: params?.segment ?? DEFAULT_MY_PFS_SCOPE.segment,
+    segment: params?.segment ?? DEFAULT_MY_PERSONAL_BANKING_SCOPE.segment,
     periodKey,
-    periodType: params?.periodType ?? DEFAULT_MY_PFS_SCOPE.periodType,
-    scenario: params?.scenario ?? DEFAULT_MY_PFS_SCOPE.scenario,
+    periodType: params?.periodType ?? DEFAULT_MY_PERSONAL_BANKING_SCOPE.periodType,
+    scenario: params?.scenario ?? DEFAULT_MY_PERSONAL_BANKING_SCOPE.scenario,
     clientGroup: params?.clientGroup,
   });
   return {
@@ -1299,7 +1299,7 @@ export async function getPfsCreditCosts(params?: {
       buildProvenance({
         toolName: "get_credit_costs",
         asOf: result.asOf,
-        source: "convex_pfs_facts",
+        source: "convex_personal_banking_facts",
         metricKeys: result.rows.map((row) => row.metricKey),
         currency: result.rows[0]?.currency,
         scope: {

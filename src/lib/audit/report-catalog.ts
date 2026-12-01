@@ -1,11 +1,6 @@
 import type { AuditFreshness, CountryCode, Provenance } from "@/lib/data/types";
 import { METRIC_GLOSSARY } from "@/lib/audit/metric-glossary";
 
-type AcronymState = {
-  gpbExpanded: boolean;
-  gpfsExpanded: boolean;
-};
-
 type ReportDescriptor = {
   reportTitle: string;
   description: string;
@@ -14,19 +9,19 @@ type ReportDescriptor = {
 const REPORT_CATALOG: Record<string, ReportDescriptor> = {
   get_business_shape: {
     reportTitle: "Business shape (P&L)",
-    description: "PFS income, profit, and cost shape.",
+    description: "Personal Banking income, profit, and cost shape.",
   },
   get_performance_vs_plan: {
     reportTitle: "Performance vs plan",
     description: "ASEAN retail performance against plan.",
   },
   get_wealth_momentum: {
-    reportTitle: "Wealth momentum (GPFS)",
-    description: "GPFS fees, AUM, and RM productivity trend.",
+    reportTitle: "Wealth momentum (Retail Wealth)",
+    description: "Retail Wealth fees, AUM, and RM productivity trend.",
   },
-  get_gpb_wealth: {
-    reportTitle: "Wealth performance (GPB)",
-    description: "GPB PB and PCG wealth performance.",
+  get_private_wealth: {
+    reportTitle: "Wealth performance (Private Wealth)",
+    description: "Private Wealth Private Bank and Private Client wealth performance.",
   },
   get_deposit_nim: {
     reportTitle: "Deposit NIM",
@@ -76,7 +71,7 @@ const REPORT_CATALOG: Record<string, ReportDescriptor> = {
 
 const SOURCE_LABELS: Record<string, string> = {
   convex: "BEAT metrics store",
-  convex_pfs_facts: "BEAT metrics store",
+  convex_personal_banking_facts: "BEAT metrics store",
   convex_asean_proxy: "BEAT metrics store",
 };
 
@@ -132,28 +127,15 @@ function formatPeriod(scope: Provenance["scope"]): string | undefined {
   return periodBits.join(" ");
 }
 
-function formatWealthChannel(scope: Provenance["scope"], state?: AcronymState): string | undefined {
-  const channel = scope.wealthChannel;
-  if (channel === "gpb") {
-    if (state && !state.gpbExpanded) {
-      state.gpbExpanded = true;
-      return "Global Private Banking (GPB)";
-    }
-    return "GPB";
-  }
-  if (channel === "gpfs") {
-    if (state && !state.gpfsExpanded) {
-      state.gpfsExpanded = true;
-      return "Group Personal Financial Services (GPFS)";
-    }
-    return "GPFS";
-  }
+function formatWealthChannel(scope: Provenance["scope"]): string | undefined {
+  if (scope.wealthChannel === "private_wealth") return "Private Wealth";
+  if (scope.wealthChannel === "retail_wealth") return "Retail Wealth";
   return undefined;
 }
 
 function formatSegment(scope: Provenance["scope"]): string | undefined {
   if (!scope.segment) return undefined;
-  if (scope.segment === "pfs") return "PFS";
+  if (scope.segment === "personal_banking") return "Personal Banking";
   if (scope.segment === "private_banking") return "Private Banking";
   return "Apex Retail";
 }
@@ -177,16 +159,16 @@ export function getFreshnessLabel(freshness: AuditFreshness): string {
 
 export function formatScope(
   scope: Provenance["scope"],
-  options?: { currency?: string; acronymState?: AcronymState },
+  options?: { currency?: string },
 ): string {
   const pieces: string[] = [];
   if (scope.countryCode) pieces.push(COUNTRY_LABELS[scope.countryCode]);
   const segment = formatSegment(scope);
   if (segment) pieces.push(segment);
-  const wealth = formatWealthChannel(scope, options?.acronymState);
+  const wealth = formatWealthChannel(scope);
   if (wealth) pieces.push(wealth);
   if (scope.clientGroup && scope.clientGroup !== "all") {
-    pieces.push(scope.clientGroup.toUpperCase());
+    pieces.push(titleCaseWords(scope.clientGroup));
   }
   const period = formatPeriod(scope);
   if (period) pieces.push(period);

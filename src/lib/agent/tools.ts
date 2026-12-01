@@ -1,6 +1,7 @@
 import type { ChatCompletionTool } from "openai/resources/chat/completions";
-import { resolvePfsGroupSegments } from "@/config/business-context";
-import type { PfsCustomerGroupId } from "@/config/business-context";
+import { humanizeKey } from "@/lib/data/labels";
+import { resolvePersonalBankingGroupSegments } from "@/config/business-context";
+import type { PersonalBankingCustomerGroupId } from "@/config/business-context";
 import type {
   DashboardPayload,
   PersonaLens,
@@ -21,20 +22,20 @@ import {
   getCustomerSegments,
   getDrilldown,
   getOperationalMetrics,
-  getPfsBusinessShape,
-  getPfsCreditCosts,
-  getPfsDepositNim,
-  getGpbWealthMetrics,
-  getPfsLoanNim,
-  getPfsMomentum,
-  getPfsWealthMetrics,
+  getPersonalBankingBusinessShape,
+  getPersonalBankingCreditCosts,
+  getPersonalBankingDepositNim,
+  getPrivateWealthMetrics,
+  getPersonalBankingLoanNim,
+  getPersonalBankingMomentum,
+  getPersonalBankingWealthMetrics,
   getPerformanceVsPlan,
   getPricingInsights,
   getRecommendedActions,
   getRootCauseAnalysis,
 } from "@/lib/data/queries";
 import {
-  ASEAN_PFS_COUNTRIES,
+  ASEAN_PERSONAL_BANKING_COUNTRIES,
   applyClientGroupDashboardPolicy,
   buildDashboardTitle,
   inferClientGroupFromText,
@@ -48,7 +49,7 @@ import {
   inferWealthScope,
   stripPollLogPrefix,
   wantsExplicitCustomerSegmentDashboard,
-  type PfsClientGroup,
+  type PersonalBankingClientGroup,
 } from "@/lib/agent/dashboard-intent";
 import {
   businessShapeToDashboardSection,
@@ -75,16 +76,16 @@ export interface ToolContext {
 
 function domainLabelForIncludes(
   includes: ReturnType<typeof resolveDashboardIncludes>,
-  clientGroup?: PfsClientGroup,
+  clientGroup?: PersonalBankingClientGroup,
 ): string {
-  if (includes.includeBusinessShape) return "PFS Business Shape";
+  if (includes.includeBusinessShape) return "Personal Banking Business Shape";
   if (
     includes.includeCasaGrowth &&
     includes.includeWealthMomentum &&
     !includes.includePerformance &&
     !includes.includeSegments
   ) {
-    return clientGroup === "eacg" ? "EACG Business Momentum" : "Business Momentum";
+    return clientGroup === "emerging_affluent" ? "Emerging Affluent Business Momentum" : "Business Momentum";
   }
   if (includes.includeCasaGrowth) return "CASA Growth";
   if (includes.includeWealthMomentum) return "Wealth Momentum";
@@ -92,8 +93,8 @@ function domainLabelForIncludes(
   if (includes.includeLoanNim) return "Loan NIM";
   if (includes.includeCreditCosts) return "Credit Costs";
   if (includes.includeSegments) {
-    if (clientGroup === "eacg") return "Mass Segment Health";
-    if (clientGroup === "acg") return "Affluent Segment Health";
+    if (clientGroup === "emerging_affluent") return "Mass Segment Health";
+    if (clientGroup === "affluent") return "Affluent Segment Health";
     return "Customer Segments";
   }
   if (includes.includePricing) return "Dynamic Pricing";
@@ -105,7 +106,7 @@ function domainLabelForIncludes(
 
 function buildScopedTitle(params: {
   scopeLabel?: string;
-  clientGroup?: PfsClientGroup;
+  clientGroup?: PersonalBankingClientGroup;
   periodLabel?: string;
   includes: ReturnType<typeof resolveDashboardIncludes>;
   fallbackTitle: string;
@@ -123,7 +124,7 @@ function buildScopedTitle(params: {
 function buildDashboardSubtitle(params: {
   countryCode?: CountryCode;
   scopeLabel?: string;
-  clientGroup?: PfsClientGroup;
+  clientGroup?: PersonalBankingClientGroup;
   periodType?: "month" | "ytd";
   includeGroupRollup?: boolean;
 }): string | undefined {
@@ -133,7 +134,7 @@ function buildDashboardSubtitle(params: {
     params.periodType === "month" ? "Month" : params.periodType === "ytd" ? "YTD" : undefined;
   const segment =
     params.clientGroup && params.clientGroup !== "all"
-      ? ` · ${params.clientGroup.toUpperCase()} segment`
+      ? ` · ${humanizeKey(params.clientGroup)} segment`
       : "";
 
   if (params.includeGroupRollup) {
@@ -145,7 +146,7 @@ function buildDashboardSubtitle(params: {
     return `Scope: ${params.scopeLabel}${segment} (SGD consolidated rollup).${period ? ` Period: ${period}.` : ""}`;
   }
   if (params.clientGroup && params.clientGroup !== "all" && params.countryCode === "MY") {
-    return `Scope: ${params.scopeLabel}${segment} (authoritative GPFS data; other ASEAN markets are stubs).${period ? ` Period: ${period}.` : ""}`;
+    return `Scope: ${params.scopeLabel}${segment} (authoritative Retail Wealth data; other ASEAN markets are stubs).${period ? ` Period: ${period}.` : ""}`;
   }
   return `Scope: ${params.scopeLabel}${segment} (local market view).${period ? ` Period: ${period}.` : ""}`;
 }
@@ -153,7 +154,7 @@ function buildDashboardSubtitle(params: {
 function resolveDashboardIncludes(
   args: Record<string, unknown>,
   userMessage?: string,
-  clientGroup?: PfsClientGroup,
+  clientGroup?: PersonalBankingClientGroup,
 ): {
   includePerformance: boolean;
   includeCasaGrowth: boolean;
@@ -317,7 +318,7 @@ function resolveDashboardIncludes(
 
 function preferredTitleForIncludes(
   includes: ReturnType<typeof resolveDashboardIncludes>,
-  clientGroup?: PfsClientGroup,
+  clientGroup?: PersonalBankingClientGroup,
 ): string {
   if (
     includes.includeCasaGrowth &&
@@ -325,19 +326,19 @@ function preferredTitleForIncludes(
     !includes.includePerformance &&
     !includes.includeSegments
   ) {
-    return clientGroup === "eacg"
-      ? "EACG Business Momentum Dashboard"
+    return clientGroup === "emerging_affluent"
+      ? "Emerging Affluent Business Momentum Dashboard"
       : "Business Momentum Dashboard";
   }
   if (includes.includeCasaGrowth) return "CASA Growth Dashboard";
-  if (includes.includeBusinessShape) return "PFS Business Shape Dashboard";
-  if (includes.includeWealthMomentum) return "PFS Wealth Momentum Dashboard";
-  if (includes.includeDepositNim) return "PFS Deposit NIM Dashboard";
-  if (includes.includeLoanNim) return "PFS Loan NIM Dashboard";
-  if (includes.includeCreditCosts) return "PFS Credit Cost Dashboard";
+  if (includes.includeBusinessShape) return "Personal Banking Business Shape Dashboard";
+  if (includes.includeWealthMomentum) return "Personal Banking Wealth Momentum Dashboard";
+  if (includes.includeDepositNim) return "Personal Banking Deposit NIM Dashboard";
+  if (includes.includeLoanNim) return "Personal Banking Loan NIM Dashboard";
+  if (includes.includeCreditCosts) return "Personal Banking Credit Cost Dashboard";
   if (includes.includeSegments) {
-    if (clientGroup === "eacg") return "EACG Mass Segment Dashboard";
-    if (clientGroup === "acg") return "ACG Affluent Segment Dashboard";
+    if (clientGroup === "emerging_affluent") return "Emerging Affluent Mass Segment Dashboard";
+    if (clientGroup === "affluent") return "Affluent Affluent Segment Dashboard";
     return "Customer Segment Dashboard";
   }
   if (includes.includePricing) return "Dynamic Pricing Dashboard";
@@ -349,7 +350,7 @@ function preferredTitleForIncludes(
 function normalizeDashboardTitle(params: {
   requestedTitle: string;
   includes: ReturnType<typeof resolveDashboardIncludes>;
-  clientGroup?: PfsClientGroup;
+  clientGroup?: PersonalBankingClientGroup;
 }): string {
   const preferred = preferredTitleForIncludes(params.includes, params.clientGroup);
   const text = params.requestedTitle.trim();
@@ -408,13 +409,13 @@ function prefixDashboardSection(
 }
 
 async function getAseanSegmentMomentumBundle(params: {
-  clientGroup: Exclude<PfsClientGroup, "all">;
+  clientGroup: Exclude<PersonalBankingClientGroup, "all">;
   periodKey?: string;
   periodType?: "month" | "ytd";
   scenario?: "actual" | "budget" | "prior_ytd";
 }) {
   const sharedScope = {
-    segment: "pfs" as const,
+    segment: "personal_banking" as const,
     clientGroup: params.clientGroup,
     periodKey: params.periodKey,
     periodType: params.periodType,
@@ -422,27 +423,27 @@ async function getAseanSegmentMomentumBundle(params: {
   };
 
   const countries = await Promise.all(
-    ASEAN_PFS_COUNTRIES.map(async (countryCode) => {
+    ASEAN_PERSONAL_BANKING_COUNTRIES.map(async (countryCode) => {
       const [momentum, wealth] = await Promise.all([
-        getPfsMomentum({ ...sharedScope, countryCode }),
-        getPfsWealthMetrics({ ...sharedScope, countryCode }),
+        getPersonalBankingMomentum({ ...sharedScope, countryCode }),
+        getPersonalBankingWealthMetrics({ ...sharedScope, countryCode }),
       ]);
       return { countryCode, momentum, wealth };
     }),
   );
 
   const [rollupMomentum, rollupWealth] = await Promise.all([
-    getPfsMomentum({ ...sharedScope, countryCode: "GROUP" }),
-    getPfsWealthMetrics({ ...sharedScope, countryCode: "GROUP" }),
+    getPersonalBankingMomentum({ ...sharedScope, countryCode: "GROUP" }),
+    getPersonalBankingWealthMetrics({ ...sharedScope, countryCode: "GROUP" }),
   ]);
 
   return {
     scope: {
       countryCode: "GROUP" as const,
-      segment: "pfs" as const,
+      segment: "personal_banking" as const,
       clientGroup: params.clientGroup,
-      wealthChannel: "gpfs" as const,
-      note: `${params.clientGroup.toUpperCase()} is ASEAN-wide; response includes per-country plus GROUP rollup.`,
+      wealthChannel: "retail_wealth" as const,
+      note: `${humanizeKey(params.clientGroup)} is ASEAN-wide; response includes per-country plus GROUP rollup.`,
     },
     rollup: {
       momentum: rollupMomentum,
@@ -462,7 +463,7 @@ async function getAseanSegmentMomentumBundle(params: {
 
 async function mergeAseanSegmentMomentumSections(params: {
   payload: DashboardPayload;
-  clientGroup: Exclude<PfsClientGroup, "all">;
+  clientGroup: Exclude<PersonalBankingClientGroup, "all">;
   includeCasaGrowth: boolean;
   includeWealthMomentum: boolean;
   periodKey?: string;
@@ -543,9 +544,9 @@ const PRODUCT_CODES = new Set<string>([
 const SEGMENT_CODES = new Set<string>(["mass", "affluent", "privilege"]);
 
 const PERIOD_VALUES = new Set<string>(["mtd", "qtd", "ytd"]);
-const PFS_PERIOD_VALUES = new Set<string>(["month", "ytd"]);
-const PFS_CLIENT_GROUP_VALUES = new Set<string>(["all", "acg", "eacg", "hnw"]);
-const GPB_WEALTH_UNIT_VALUES = new Set<string>(["all", "pb", "pcg"]);
+const PERSONAL_BANKING_PERIOD_VALUES = new Set<string>(["month", "ytd"]);
+const PERSONAL_BANKING_CLIENT_GROUP_VALUES = new Set<string>(["all", "affluent", "emerging_affluent", "hnw"]);
+const PRIVATE_WEALTH_UNIT_VALUES = new Set<string>(["all", "private_bank", "private_client"]);
 
 const DRILLDOWN_TOPICS = new Set<string>([
   "performance",
@@ -588,33 +589,33 @@ function asPeriod(value: unknown): Period | undefined {
   return PERIOD_VALUES.has(normalized) ? (normalized as Period) : undefined;
 }
 
-function asPfsPeriodType(value: unknown): "month" | "ytd" | undefined {
+function asPersonalBankingPeriodType(value: unknown): "month" | "ytd" | undefined {
   if (typeof value !== "string") return undefined;
   const normalized = value.trim().toLowerCase();
-  return PFS_PERIOD_VALUES.has(normalized)
+  return PERSONAL_BANKING_PERIOD_VALUES.has(normalized)
     ? (normalized as "month" | "ytd")
     : undefined;
 }
 
-function asPfsClientGroup(
+function asPersonalBankingClientGroup(
   value: unknown,
-): "all" | "acg" | "eacg" | "hnw" | undefined {
+): "all" | "affluent" | "emerging_affluent" | "hnw" | undefined {
   if (typeof value !== "string") return undefined;
   const normalized = value.trim().toLowerCase();
-  return PFS_CLIENT_GROUP_VALUES.has(normalized)
-    ? (normalized as "all" | "acg" | "eacg" | "hnw")
+  return PERSONAL_BANKING_CLIENT_GROUP_VALUES.has(normalized)
+    ? (normalized as "all" | "affluent" | "emerging_affluent" | "hnw")
     : undefined;
 }
 
-function asGpbWealthUnit(value: unknown): "all" | "pb" | "pcg" | undefined {
+function asPrivateWealthUnit(value: unknown): "all" | "private_bank" | "private_client" | undefined {
   if (typeof value !== "string") return undefined;
   const normalized = value.trim().toLowerCase();
-  return GPB_WEALTH_UNIT_VALUES.has(normalized)
-    ? (normalized as "all" | "pb" | "pcg")
+  return PRIVATE_WEALTH_UNIT_VALUES.has(normalized)
+    ? (normalized as "all" | "private_bank" | "private_client")
     : undefined;
 }
 
-function asPfsScenario(
+function asPersonalBankingScenario(
   value: unknown,
 ): "actual" | "budget" | "prior_ytd" | undefined {
   if (value === "actual" || value === "budget" || value === "prior_ytd") {
@@ -715,7 +716,7 @@ export const TOOL_DEFINITIONS: ChatCompletionTool[] = [
     function: {
       name: "get_business_shape",
       description:
-        "Get ASEAN PFS business shape (country view in local currency, GROUP in SGD rollup).",
+        "Get ASEAN Personal Banking business shape (country view in local currency, GROUP in SGD rollup).",
       parameters: {
         type: "object",
         properties: {
@@ -734,7 +735,7 @@ export const TOOL_DEFINITIONS: ChatCompletionTool[] = [
           },
           client_group: {
             type: "string",
-            description: "all, acg, eacg, hnw",
+            description: "all, affluent, emerging_affluent, hnw",
           },
         },
       },
@@ -745,7 +746,7 @@ export const TOOL_DEFINITIONS: ChatCompletionTool[] = [
     function: {
       name: "get_wealth_momentum",
       description:
-        "Get GPFS wealth stack only (ACG/EACG/all) including fees, AUM, invested mix, customers, and RM metrics.",
+        "Get Retail Wealth stack only (Affluent/Emerging Affluent/all) including fees, AUM, invested mix, customers, and RM metrics.",
       parameters: {
         type: "object",
         properties: {
@@ -764,7 +765,7 @@ export const TOOL_DEFINITIONS: ChatCompletionTool[] = [
           },
           client_group: {
             type: "string",
-            description: "all, acg, eacg, hnw",
+            description: "all, affluent, emerging_affluent, hnw",
           },
         },
       },
@@ -773,17 +774,17 @@ export const TOOL_DEFINITIONS: ChatCompletionTool[] = [
   {
     type: "function",
     function: {
-      name: "get_gpb_wealth",
+      name: "get_private_wealth",
       description:
-        "Get GPB wealth metrics (PB + PCG) for private banking: fees, AUM, customers, and RM headcount.",
+        "Get Private Wealth metrics (Private Bank + Private Client) for private banking: fees, AUM, customers, and RM headcount.",
       parameters: {
         type: "object",
         properties: {
           country_code: {
             type: "string",
-            description: "Country code; for now GPB stubs are GROUP-level.",
+            description: "Country code; for now Private Wealth stubs are GROUP-level.",
           },
-          period_key: { type: "string", description: "Period key, default 2026-03 (GPB demo period)" },
+          period_key: { type: "string", description: "Period key, default 2026-03 (Private Wealth demo period)" },
           period_type: {
             type: "string",
             description: "month or ytd (default ytd)",
@@ -794,7 +795,7 @@ export const TOOL_DEFINITIONS: ChatCompletionTool[] = [
           },
           wealth_unit: {
             type: "string",
-            description: "all, pb, or pcg (default all)",
+            description: "all, private_bank, or private_client (default all)",
           },
         },
       },
@@ -829,7 +830,7 @@ export const TOOL_DEFINITIONS: ChatCompletionTool[] = [
           },
           client_group: {
             type: "string",
-            description: "all, acg, eacg, hnw",
+            description: "all, affluent, emerging_affluent, hnw",
           },
         },
       },
@@ -859,7 +860,7 @@ export const TOOL_DEFINITIONS: ChatCompletionTool[] = [
           },
           client_group: {
             type: "string",
-            description: "all, acg, eacg, hnw",
+            description: "all, affluent, emerging_affluent, hnw",
           },
         },
       },
@@ -883,7 +884,7 @@ export const TOOL_DEFINITIONS: ChatCompletionTool[] = [
             type: "string",
             description: "actual, budget, prior_ytd (default actual)",
           },
-          client_group: { type: "string", description: "all, acg, eacg, hnw" },
+          client_group: { type: "string", description: "all, affluent, emerging_affluent, hnw" },
         },
       },
     },
@@ -1069,7 +1070,7 @@ export const TOOL_DEFINITIONS: ChatCompletionTool[] = [
     function: {
       name: "create_dashboard_link",
       description:
-        "REQUIRED when the user asks to create/show/generate a dashboard. Returns a shareable URL with charts. Keep title and sections aligned: if title says CASA growth, include CASA metrics sections. Set include_* flags to match the topic: CASA growth → include_casa_growth true (and usually include_performance true), segments → include_segments true, pricing → include_pricing true, operations → include_operations true, root cause → include_root_cause true. GPFS taxonomy: ACG and EACG are mutually exclusive client groups — NOT mass/affluent/privilege labels. For client_group=eacg use business momentum (include_casa_growth + include_wealth_momentum); do NOT include_segments unless the user explicitly asks for mass segment churn/NPS. For client_group=acg, include_segments maps to affluent/privilege proxy segments only.",
+        "REQUIRED when the user asks to create/show/generate a dashboard. Returns a shareable URL with charts. Keep title and sections aligned: if title says CASA growth, include CASA metrics sections. Set include_* flags to match the topic: CASA growth → include_casa_growth true (and usually include_performance true), segments → include_segments true, pricing → include_pricing true, operations → include_operations true, root cause → include_root_cause true. Retail Wealth taxonomy: Affluent and Emerging Affluent are mutually exclusive client groups — NOT mass/affluent/privilege labels. For client_group=emerging_affluent use business momentum (include_casa_growth + include_wealth_momentum); do NOT include_segments unless the user explicitly asks for mass segment churn/NPS. For client_group=affluent, include_segments maps to affluent/privilege proxy segments only.",
       parameters: {
         type: "object",
         properties: {
@@ -1087,7 +1088,7 @@ export const TOOL_DEFINITIONS: ChatCompletionTool[] = [
           include_segments: {
             type: "boolean",
             description:
-              "Set true for customer segment / churn / NPS dashboards. ACG only (affluent/privilege proxy). Do not set for EACG unless user explicitly asks for mass segment health.",
+              "Set true for customer segment / churn / NPS dashboards. Affluent only (affluent/privilege proxy). Do not set for Emerging Affluent unless user explicitly asks for mass segment health.",
           },
           include_pricing: { type: "boolean" },
           include_operations: { type: "boolean" },
@@ -1100,19 +1101,19 @@ export const TOOL_DEFINITIONS: ChatCompletionTool[] = [
           include_credit_costs: { type: "boolean" },
           country_code: {
             type: "string",
-            description: "MY, SG, TH, ID, VN, or GROUP for PFS metrics scope",
+            description: "MY, SG, TH, ID, VN, or GROUP for Personal Banking metrics scope",
           },
           client_group: {
             type: "string",
-            description: "all, acg, eacg, hnw (used for wealth/PFS metrics)",
+            description: "all, affluent, emerging_affluent, hnw (used for wealth/Personal Banking metrics)",
           },
           period_key: {
             type: "string",
-            description: "PFS period key, e.g. 2026-04",
+            description: "Personal Banking period key, e.g. 2026-04",
           },
           wealth_unit: {
             type: "string",
-            description: "For GPB dashboards: all, pb, or pcg",
+            description: "For Private Wealth dashboards: all, private_bank, or private_client",
           },
           countries: {
             type: "array",
@@ -1138,11 +1139,11 @@ export async function executeTool(
   context: ToolContext,
 ): Promise<{ content: string; dashboardUrl?: string; provenance: Provenance[] }> {
   const { lens } = context;
-  if (lens === "private_banking" && name !== "get_gpb_wealth" && name !== "create_dashboard_link") {
+  if (lens === "private_banking" && name !== "get_private_wealth" && name !== "create_dashboard_link") {
     return {
       content: JSON.stringify({
         error:
-          "Morgan persona is restricted to GPB tools. Use get_gpb_wealth (or create_dashboard_link for GPB dashboard).",
+          "Morgan persona is restricted to Private Wealth tools. Use get_private_wealth (or create_dashboard_link for Private Wealth dashboard).",
       }),
       provenance: [],
     };
@@ -1222,7 +1223,7 @@ export async function executeTool(
         const focusMetric =
           typeof args.metric === "string" ? args.metric.trim().toLowerCase() : "";
 
-        const shouldAttachPfsShape =
+        const shouldAttachPersonalBankingShape =
           focusCountry !== undefined &&
           focusCountry !== "GROUP" &&
           !focusProduct &&
@@ -1230,14 +1231,14 @@ export async function executeTool(
           (focusCountry === "SG" || focusCountry === "MY") &&
           (focusMetric === "" || focusMetric === "revenue" || focusMetric === "revenue_sgd_m");
 
-        if (!shouldAttachPfsShape) {
+        if (!shouldAttachPersonalBankingShape) {
           return { content: JSON.stringify(result), provenance: result.provenance ?? [] };
         }
 
         try {
-          const businessShape = await getPfsBusinessShape({
+          const businessShape = await getPersonalBankingBusinessShape({
             countryCode: focusCountry,
-            segment: "pfs",
+            segment: "personal_banking",
             periodType: "ytd",
             scenario: "actual",
           });
@@ -1251,9 +1252,9 @@ export async function executeTool(
           return {
             content: JSON.stringify({
               ...result,
-              pfsBusinessShapeContext: {
-                dataSource: "convex_pfs_facts",
-                datasetLabel: "Convex PFS business shape (YTD, local currency)",
+              personalBankingBusinessShapeContext: {
+                dataSource: "convex_personal_banking_facts",
+                datasetLabel: "Convex Personal Banking business shape (YTD, local currency)",
                 metric: "income_total",
                 label: income.label,
                 actual: income.value,
@@ -1305,7 +1306,7 @@ export async function executeTool(
           return {
             content: JSON.stringify({
               error:
-                "Morgan lens is GPB-only. Use get_gpb_wealth for PB/PCG metrics.",
+                "Morgan lens is Private Wealth-only. Use get_private_wealth for Private Bank/Private Client metrics.",
             }),
             provenance: [],
           };
@@ -1315,7 +1316,7 @@ export async function executeTool(
           requestedCountryCode: asCountry(args.country_code),
           conversationHistory: context.conversationHistory,
         });
-        const requestedClientGroup = asPfsClientGroup(args.client_group);
+        const requestedClientGroup = asPersonalBankingClientGroup(args.client_group);
         const inferredClientGroup =
           requestedClientGroup ??
           wealthScope.clientGroup ??
@@ -1329,10 +1330,10 @@ export async function executeTool(
           const useAseanBundle = !wealthScope.countryCode && !requestedCountry;
           if (useAseanBundle) {
             const bundle = await getAseanSegmentMomentumBundle({
-              clientGroup: inferredClientGroup as Exclude<PfsClientGroup, "all">,
+              clientGroup: inferredClientGroup as Exclude<PersonalBankingClientGroup, "all">,
               periodKey: typeof args.period_key === "string" ? args.period_key : undefined,
-              periodType: asPfsPeriodType(args.period_type),
-              scenario: asPfsScenario(args.scenario),
+              periodType: asPersonalBankingPeriodType(args.period_type),
+              scenario: asPersonalBankingScenario(args.scenario),
             });
             return {
               content: JSON.stringify({
@@ -1344,15 +1345,15 @@ export async function executeTool(
           }
           const scope = {
             countryCode: requestedCountry ?? wealthScope.countryCode ?? "GROUP",
-            segment: "pfs" as const,
+            segment: "personal_banking" as const,
             periodKey: typeof args.period_key === "string" ? args.period_key : undefined,
-            periodType: asPfsPeriodType(args.period_type),
-            scenario: asPfsScenario(args.scenario),
+            periodType: asPersonalBankingPeriodType(args.period_type),
+            scenario: asPersonalBankingScenario(args.scenario),
             clientGroup: inferredClientGroup,
           };
           const [momentum, wealth] = await Promise.all([
-            getPfsMomentum(scope),
-            getPfsWealthMetrics(scope),
+            getPersonalBankingMomentum(scope),
+            getPersonalBankingWealthMetrics(scope),
           ]);
           return {
             content: JSON.stringify({
@@ -1361,7 +1362,7 @@ export async function executeTool(
               scope: {
                 countryCode: scope.countryCode,
                 clientGroup: inferredClientGroup,
-                wealthChannel: "gpfs",
+                wealthChannel: "retail_wealth",
                 redirectedFrom: "get_business_shape",
               },
             }),
@@ -1370,13 +1371,13 @@ export async function executeTool(
         }
         const isGroup = lens === "group";
         const requestedCountry = asCountry(args.country_code);
-        const result = await getPfsBusinessShape({
+        const result = await getPersonalBankingBusinessShape({
           countryCode: requestedCountry ?? (isGroup ? "GROUP" : undefined),
-          segment: "pfs",
+          segment: "personal_banking",
           periodKey: typeof args.period_key === "string" ? args.period_key : undefined,
-          periodType: asPfsPeriodType(args.period_type),
-          scenario: asPfsScenario(args.scenario),
-          clientGroup: asPfsClientGroup(args.client_group),
+          periodType: asPersonalBankingPeriodType(args.period_type),
+          scenario: asPersonalBankingScenario(args.scenario),
+          clientGroup: asPersonalBankingClientGroup(args.client_group),
         });
         return { content: JSON.stringify(result), provenance: result.provenance ?? [] };
       }
@@ -1387,7 +1388,7 @@ export async function executeTool(
           requestedCountryCode: asCountry(args.country_code),
           conversationHistory: context.conversationHistory,
         });
-        const requestedClientGroup = asPfsClientGroup(args.client_group);
+        const requestedClientGroup = asPersonalBankingClientGroup(args.client_group);
         const resolvedClientGroup =
           requestedClientGroup ??
           wealthScope.clientGroup ??
@@ -1397,7 +1398,7 @@ export async function executeTool(
           return {
             content: JSON.stringify({
               error:
-                "get_wealth_momentum is GPFS-only (ACG/EACG). Morgan should use get_gpb_wealth.",
+                "get_wealth_momentum is Retail Wealth-only (Affluent/Emerging Affluent). Morgan should use get_private_wealth.",
             }),
             provenance: [],
           };
@@ -1414,8 +1415,8 @@ export async function executeTool(
           const bundle = await getAseanSegmentMomentumBundle({
             clientGroup: resolvedClientGroup,
             periodKey: typeof args.period_key === "string" ? args.period_key : undefined,
-            periodType: asPfsPeriodType(args.period_type),
-            scenario: asPfsScenario(args.scenario),
+            periodType: asPersonalBankingPeriodType(args.period_type),
+            scenario: asPersonalBankingScenario(args.scenario),
           });
           return {
             content: JSON.stringify(bundle),
@@ -1428,16 +1429,16 @@ export async function executeTool(
             requestedCountry ??
             wealthScope.countryCode ??
             (isGroup ? ("GROUP" as const) : undefined),
-          segment: "pfs" as const,
+          segment: "personal_banking" as const,
           periodKey: typeof args.period_key === "string" ? args.period_key : undefined,
-          periodType: asPfsPeriodType(args.period_type),
-          scenario: asPfsScenario(args.scenario),
+          periodType: asPersonalBankingPeriodType(args.period_type),
+          scenario: asPersonalBankingScenario(args.scenario),
           clientGroup: resolvedClientGroup,
         };
 
         const [momentum, wealth] = await Promise.all([
-          getPfsMomentum(scope),
-          getPfsWealthMetrics(scope),
+          getPersonalBankingMomentum(scope),
+          getPersonalBankingWealthMetrics(scope),
         ]);
         return {
           content: JSON.stringify({ momentum, wealth, scope }),
@@ -1445,12 +1446,12 @@ export async function executeTool(
         };
       }
 
-      case "get_gpb_wealth": {
+      case "get_private_wealth": {
         if (lens !== "private_banking" && lens !== "group") {
           return {
             content: JSON.stringify({
               error:
-                "get_gpb_wealth is available for Morgan (GPB) and Alex (group-level) only.",
+                "get_private_wealth is available for Morgan (Private Wealth) and Alex (group-level) only.",
             }),
             provenance: [],
           };
@@ -1460,20 +1461,20 @@ export async function executeTool(
           return {
             content: JSON.stringify({
               error:
-                "Alex GPB lens is group-level only. Use country_code GROUP for GPB metrics.",
+                "Alex Private Wealth lens is group-level only. Use country_code GROUP for Private Wealth metrics.",
             }),
             provenance: [],
           };
         }
-        const result = await getGpbWealthMetrics({
+        const result = await getPrivateWealthMetrics({
           countryCode:
             lens === "group"
               ? "GROUP"
               : requestedCountry ?? ("GROUP" as const),
           periodKey: typeof args.period_key === "string" ? args.period_key : undefined,
-          periodType: asPfsPeriodType(args.period_type),
-          scenario: asPfsScenario(args.scenario),
-          wealthUnit: asGpbWealthUnit(args.wealth_unit),
+          periodType: asPersonalBankingPeriodType(args.period_type),
+          scenario: asPersonalBankingScenario(args.scenario),
+          wealthUnit: asPrivateWealthUnit(args.wealth_unit),
         });
         return { content: JSON.stringify(result), provenance: result.provenance ?? [] };
       }
@@ -1483,7 +1484,7 @@ export async function executeTool(
           return {
             content: JSON.stringify({
               error:
-                "Morgan lens is GPB-only. Deposit NIM is in GPFS scope.",
+                "Morgan lens is Private Wealth-only. Deposit NIM is in Retail Wealth scope.",
             }),
             provenance: [],
           };
@@ -1503,25 +1504,25 @@ export async function executeTool(
         if (comparisonCountries.length) {
           const countries = await Promise.all(
             comparisonCountries.map((countryCode) =>
-              getPfsDepositNim({
+              getPersonalBankingDepositNim({
                 countryCode,
-                segment: "pfs",
+                segment: "personal_banking",
                 periodKey:
                   typeof args.period_key === "string" ? args.period_key : undefined,
-                periodType: asPfsPeriodType(args.period_type),
-                scenario: asPfsScenario(args.scenario),
-                clientGroup: asPfsClientGroup(args.client_group),
+                periodType: asPersonalBankingPeriodType(args.period_type),
+                scenario: asPersonalBankingScenario(args.scenario),
+                clientGroup: asPersonalBankingClientGroup(args.client_group),
               }),
             ),
           );
           if (isGroup && !requestedCountry) {
-            const rollup = await getPfsDepositNim({
+            const rollup = await getPersonalBankingDepositNim({
               countryCode: "GROUP",
-              segment: "pfs",
+              segment: "personal_banking",
               periodKey: typeof args.period_key === "string" ? args.period_key : undefined,
-              periodType: asPfsPeriodType(args.period_type),
-              scenario: asPfsScenario(args.scenario),
-              clientGroup: asPfsClientGroup(args.client_group),
+              periodType: asPersonalBankingPeriodType(args.period_type),
+              scenario: asPersonalBankingScenario(args.scenario),
+              clientGroup: asPersonalBankingClientGroup(args.client_group),
             });
             return {
               content: JSON.stringify({ rollup, countries }),
@@ -1537,13 +1538,13 @@ export async function executeTool(
           };
         }
 
-        const result = await getPfsDepositNim({
+        const result = await getPersonalBankingDepositNim({
           countryCode: requestedCountry ?? (isGroup ? "GROUP" : undefined),
-          segment: "pfs",
+          segment: "personal_banking",
           periodKey: typeof args.period_key === "string" ? args.period_key : undefined,
-          periodType: asPfsPeriodType(args.period_type),
-          scenario: asPfsScenario(args.scenario),
-          clientGroup: asPfsClientGroup(args.client_group),
+          periodType: asPersonalBankingPeriodType(args.period_type),
+          scenario: asPersonalBankingScenario(args.scenario),
+          clientGroup: asPersonalBankingClientGroup(args.client_group),
         });
         return { content: JSON.stringify(result), provenance: result.provenance ?? [] };
       }
@@ -1553,7 +1554,7 @@ export async function executeTool(
           return {
             content: JSON.stringify({
               error:
-                "Morgan lens is GPB-only. Loan NIM is in GPFS scope.",
+                "Morgan lens is Private Wealth-only. Loan NIM is in Retail Wealth scope.",
             }),
             provenance: [],
           };
@@ -1563,15 +1564,15 @@ export async function executeTool(
 
         const scope = {
           countryCode: requestedCountry ?? (isGroup ? ("GROUP" as const) : undefined),
-          segment: "pfs" as const,
+          segment: "personal_banking" as const,
           periodKey: typeof args.period_key === "string" ? args.period_key : undefined,
-          periodType: asPfsPeriodType(args.period_type),
-          scenario: asPfsScenario(args.scenario),
-          clientGroup: asPfsClientGroup(args.client_group),
+          periodType: asPersonalBankingPeriodType(args.period_type),
+          scenario: asPersonalBankingScenario(args.scenario),
+          clientGroup: asPersonalBankingClientGroup(args.client_group),
         };
         const [loanNim, creditCosts] = await Promise.all([
-          getPfsLoanNim(scope),
-          getPfsCreditCosts(scope),
+          getPersonalBankingLoanNim(scope),
+          getPersonalBankingCreditCosts(scope),
         ]);
         return {
           content: JSON.stringify({ loanNim, creditCosts }),
@@ -1584,20 +1585,20 @@ export async function executeTool(
           return {
             content: JSON.stringify({
               error:
-                "Morgan lens is GPB-only. Credit costs are in GPFS scope.",
+                "Morgan lens is Private Wealth-only. Credit costs are in Retail Wealth scope.",
             }),
             provenance: [],
           };
         }
         const isGroup = lens === "group";
         const requestedCountry = asCountry(args.country_code);
-        const result = await getPfsCreditCosts({
+        const result = await getPersonalBankingCreditCosts({
           countryCode: requestedCountry ?? (isGroup ? "GROUP" : undefined),
-          segment: "pfs",
+          segment: "personal_banking",
           periodKey: typeof args.period_key === "string" ? args.period_key : undefined,
-          periodType: asPfsPeriodType(args.period_type),
-          scenario: asPfsScenario(args.scenario),
-          clientGroup: asPfsClientGroup(args.client_group),
+          periodType: asPersonalBankingPeriodType(args.period_type),
+          scenario: asPersonalBankingScenario(args.scenario),
+          clientGroup: asPersonalBankingClientGroup(args.client_group),
         });
         return { content: JSON.stringify(result), provenance: result.provenance ?? [] };
       }
@@ -1605,7 +1606,7 @@ export async function executeTool(
       case "create_dashboard_link": {
         const requestedCountryCode = asCountry(args.country_code);
         const resolvedClientGroup =
-          asPfsClientGroup(args.client_group) ??
+          asPersonalBankingClientGroup(args.client_group) ??
           inferClientGroupWithHistory({
             message: context.userMessage ?? "",
             conversationHistory: context.conversationHistory,
@@ -1623,7 +1624,7 @@ export async function executeTool(
           clientGroup: resolvedClientGroup,
           conversationHistory: context.conversationHistory,
         });
-        const periodType = asPfsPeriodType(args.period_type);
+        const periodType = asPersonalBankingPeriodType(args.period_type);
         const periodLabel =
           inferPeriodLabelFromText(context.userMessage ?? "") ??
           (periodType === "ytd" ? "YTD" : periodType === "month" ? "MTD" : undefined);
@@ -1659,46 +1660,46 @@ export async function executeTool(
         };
 
         if (lens === "private_banking") {
-          const gpbPeriodType = asPfsPeriodType(args.period_type);
-          const gpbPeriodLabel =
+          const privateWealthPeriodType = asPersonalBankingPeriodType(args.period_type);
+          const privateWealthPeriodLabel =
             inferPeriodLabelFromText(context.userMessage ?? "") ??
-            (gpbPeriodType === "ytd" ? "YTD" : gpbPeriodType === "month" ? "MTD" : undefined);
-          const gpbUnit = asGpbWealthUnit(args.wealth_unit);
+            (privateWealthPeriodType === "ytd" ? "YTD" : privateWealthPeriodType === "month" ? "MTD" : undefined);
+          const privateWealthUnit = asPrivateWealthUnit(args.wealth_unit);
           payload.title = buildDashboardTitle({
             scopeLabel: "ASEAN Group",
-            domainLabel: gpbUnit && gpbUnit !== "all" ? `GPB ${gpbUnit.toUpperCase()} Wealth` : "GPB Wealth",
-            periodLabel: gpbPeriodLabel,
+            domainLabel: privateWealthUnit && privateWealthUnit !== "all" ? `Private Wealth · ${humanizeKey(privateWealthUnit)}` : "Private Wealth",
+            periodLabel: privateWealthPeriodLabel,
           });
-          const gpb = await getGpbWealthMetrics({
+          const privateWealth = await getPrivateWealthMetrics({
             countryCode: "GROUP",
             periodKey: typeof args.period_key === "string" ? args.period_key : undefined,
-            periodType: gpbPeriodType,
-            scenario: asPfsScenario(args.scenario),
-            wealthUnit: gpbUnit,
+            periodType: privateWealthPeriodType,
+            scenario: asPersonalBankingScenario(args.scenario),
+            wealthUnit: privateWealthUnit,
           });
           payload.subtitle =
             payload.subtitle ??
-            `Scope: GPB only (PB + PCG), mutually exclusive from GPFS.${gpbPeriodLabel ? ` Period: ${gpbPeriodLabel}.` : ""}`;
-          payload.metrics = gpb.rows.slice(0, 6).map((row) => ({
+            `Scope: Private Wealth only (Private Bank + Private Client), mutually exclusive from Retail Wealth.${privateWealthPeriodLabel ? ` Period: ${privateWealthPeriodLabel}.` : ""}`;
+          payload.metrics = privateWealth.rows.slice(0, 6).map((row) => ({
             label: row.label,
             value: `${row.value.toLocaleString()} ${row.unit}`,
           }));
           payload.tables = [
             {
-              title: `GPB Wealth (${gpb.wealthUnit.toUpperCase()})`,
+              title: `Private Wealth (${humanizeKey(privateWealth.wealthUnit)})`,
               columns: [
                 { key: "metric", label: "Metric" },
                 { key: "value", label: "Actual" },
                 { key: "budget", label: "Budget" },
               ],
-              rows: gpb.rows.map((row) => ({
+              rows: privateWealth.rows.map((row) => ({
                 metric: row.label,
                 value: row.value,
                 budget: row.budget ?? "n/a",
               })),
             },
           ];
-          payload.provenance = gpb.provenance ?? [];
+          payload.provenance = privateWealth.provenance ?? [];
 
           const token = await createDashboardToken(payload);
           const url = buildDashboardUrl(token);
@@ -1711,10 +1712,10 @@ export async function executeTool(
 
         const countries = asCountries(args.countries) ?? scope.countries;
         const products = asProducts(args.products);
-        const pfsCountryCode = requestedCountryCode ?? scope.countryCode;
+        const personalBankingCountryCode = requestedCountryCode ?? scope.countryCode;
         const wealthScope = inferWealthScope({
           message: context.userMessage ?? "",
-          requestedCountryCode: pfsCountryCode ?? scope.countryCode,
+          requestedCountryCode: personalBankingCountryCode ?? scope.countryCode,
           conversationHistory: context.conversationHistory,
         });
         const dashboardClientGroup = resolvedClientGroup ?? wealthScope.clientGroup;
@@ -1724,15 +1725,15 @@ export async function executeTool(
           dashboardClientGroup !== "all";
         const resolvedCountryCode = aseanSegmentDashboard
           ? undefined
-          : pfsCountryCode ??
+          : personalBankingCountryCode ??
             scope.countryCode ??
             (dashboardClientGroup ? wealthScope.countryCode : undefined);
-        const pfsScope = {
+        const personalBankingScope = {
           countryCode: resolvedCountryCode,
-          segment: "pfs" as const,
+          segment: "personal_banking" as const,
           periodKey: typeof args.period_key === "string" ? args.period_key : undefined,
-          periodType: asPfsPeriodType(args.period_type),
-          scenario: asPfsScenario(args.scenario),
+          periodType: asPersonalBankingPeriodType(args.period_type),
+          scenario: asPersonalBankingScenario(args.scenario),
           clientGroup: dashboardClientGroup,
         };
 
@@ -1755,15 +1756,15 @@ export async function executeTool(
             clientGroup: dashboardClientGroup,
             includeCasaGrowth: includes.includeCasaGrowth,
             includeWealthMomentum: includes.includeWealthMomentum,
-            periodKey: pfsScope.periodKey,
-            periodType: pfsScope.periodType,
-            scenario: pfsScope.scenario,
+            periodKey: personalBankingScope.periodKey,
+            periodType: personalBankingScope.periodType,
+            scenario: personalBankingScope.scenario,
           });
         }
 
         if (includes.includeCasaGrowth && !aseanSegmentDashboard) {
           const [momentum, performanceForCasa] = await Promise.all([
-            getPfsMomentum(pfsScope),
+            getPersonalBankingMomentum(personalBankingScope),
             includes.includePerformance
               ? Promise.resolve(undefined)
               : getPerformanceVsPlan({ lens, countries, products }),
@@ -1785,7 +1786,7 @@ export async function executeTool(
         if (includes.includeSegments) {
           const segmentFilter =
             resolvedClientGroup && resolvedClientGroup !== "all"
-              ? resolvePfsGroupSegments(resolvedClientGroup as PfsCustomerGroupId)
+              ? resolvePersonalBankingGroupSegments(resolvedClientGroup as PersonalBankingCustomerGroupId)
               : null;
           const segments = await getCustomerSegments({
             lens,
@@ -1809,15 +1810,15 @@ export async function executeTool(
         }
 
         if (includes.includeBusinessShape) {
-          const businessShape = await getPfsBusinessShape(pfsScope);
+          const businessShape = await getPersonalBankingBusinessShape(personalBankingScope);
           mergeSections(payload, businessShapeToDashboardSection(businessShape));
           payload.provenance = [...(payload.provenance ?? []), ...(businessShape.provenance ?? [])];
         }
 
         if (includes.includeWealthMomentum && !aseanSegmentDashboard) {
           const [momentum, wealth] = await Promise.all([
-            getPfsMomentum(pfsScope),
-            getPfsWealthMetrics(pfsScope),
+            getPersonalBankingMomentum(personalBankingScope),
+            getPersonalBankingWealthMetrics(personalBankingScope),
           ]);
           mergeSections(payload, wealthMomentumToDashboardSection({ momentum, wealth }));
           payload.provenance = [
@@ -1828,19 +1829,19 @@ export async function executeTool(
         }
 
         if (includes.includeDepositNim) {
-          const depositNim = await getPfsDepositNim(pfsScope);
+          const depositNim = await getPersonalBankingDepositNim(personalBankingScope);
           mergeSections(payload, depositNimToDashboardSection(depositNim));
           payload.provenance = [...(payload.provenance ?? []), ...(depositNim.provenance ?? [])];
         }
 
         if (includes.includeLoanNim) {
-          const loanNim = await getPfsLoanNim(pfsScope);
+          const loanNim = await getPersonalBankingLoanNim(personalBankingScope);
           mergeSections(payload, loanNimToDashboardSection(loanNim));
           payload.provenance = [...(payload.provenance ?? []), ...(loanNim.provenance ?? [])];
         }
 
         if (includes.includeCreditCosts) {
-          const creditCosts = await getPfsCreditCosts(pfsScope);
+          const creditCosts = await getPersonalBankingCreditCosts(personalBankingScope);
           mergeSections(payload, creditCostsToDashboardSection(creditCosts));
           payload.provenance = [...(payload.provenance ?? []), ...(creditCosts.provenance ?? [])];
         }

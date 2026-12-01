@@ -11,14 +11,14 @@ const countryCodeValidator = v.union(
   v.literal("GROUP"),
 );
 const segmentValidator = v.union(
-  v.literal("pfs"),
+  v.literal("personal_banking"),
   v.literal("private_banking"),
   v.literal("group"),
 );
 const clientGroupValidator = v.union(
   v.literal("all"),
-  v.literal("acg"),
-  v.literal("eacg"),
+  v.literal("affluent"),
+  v.literal("emerging_affluent"),
   v.literal("hnw"),
 );
 const periodTypeValidator = v.union(v.literal("month"), v.literal("ytd"));
@@ -53,17 +53,17 @@ const currencyValidator = v.union(
   v.literal("IDR"),
   v.literal("VND"),
 );
-const wealthChannelValidator = v.union(v.literal("gpb"), v.literal("gpfs"));
+const wealthChannelValidator = v.union(v.literal("private_wealth"), v.literal("retail_wealth"));
 const wealthUnitValidator = v.union(
-  v.literal("pb"),
-  v.literal("pcg"),
-  v.literal("acg"),
-  v.literal("eacg"),
+  v.literal("private_bank"),
+  v.literal("private_client"),
+  v.literal("affluent"),
+  v.literal("emerging_affluent"),
   v.literal("all"),
 );
-const gpbWealthUnitValidator = v.union(
-  v.literal("pb"),
-  v.literal("pcg"),
+const privateWealthUnitValidator = v.union(
+  v.literal("private_bank"),
+  v.literal("private_client"),
   v.literal("all"),
 );
 
@@ -121,7 +121,7 @@ const timeseriesResultValidator = v.object({
   ),
 });
 
-const gpbWealthResultValidator = v.object({
+const privateWealthResultValidator = v.object({
   countryCode: countryCodeValidator,
   segment: segmentValidator,
   periodKey: v.string(),
@@ -129,14 +129,14 @@ const gpbWealthResultValidator = v.object({
   scenario: scenarioValidator,
   asOf: v.string(),
   wealthChannel: wealthChannelValidator,
-  wealthUnit: gpbWealthUnitValidator,
+  wealthUnit: privateWealthUnitValidator,
   rows: v.array(factRowValidator),
 });
 
-const DEFAULT_PFS_PERIOD_KEY = "2026-04";
-const DEFAULT_GPB_PERIOD_KEY = "2026-03";
-const DEFAULT_PFS_AS_OF = "2026-04-30";
-const DEFAULT_GPB_AS_OF = "2026-03-31";
+const DEFAULT_PERSONAL_BANKING_PERIOD_KEY = "2026-04";
+const DEFAULT_PRIVATE_WEALTH_PERIOD_KEY = "2026-03";
+const DEFAULT_PERSONAL_BANKING_AS_OF = "2026-04-30";
+const DEFAULT_PRIVATE_WEALTH_AS_OF = "2026-03-31";
 
 const FX_TO_SGD: Record<"MYR" | "SGD" | "THB" | "IDR" | "VND", number> = {
   MYR: 0.285,
@@ -148,12 +148,12 @@ const FX_TO_SGD: Record<"MYR" | "SGD" | "THB" | "IDR" | "VND", number> = {
 
 type Scenario = "actual" | "budget" | "prior_ytd";
 type Country = "MY" | "SG" | "TH" | "ID" | "VN" | "GROUP";
-type Segment = "pfs" | "private_banking" | "group";
-type ClientGroup = "all" | "acg" | "eacg" | "hnw";
+type Segment = "personal_banking" | "private_banking" | "group";
+type ClientGroup = "all" | "affluent" | "emerging_affluent" | "hnw";
 type Unit = "lcy_m" | "lcy_b" | "sgd_m" | "sgd_b" | "pct" | "bps" | "count" | "ratio";
 type Currency = "MYR" | "SGD" | "THB" | "IDR" | "VND";
-type WealthChannel = "gpb" | "gpfs";
-type WealthUnit = "pb" | "pcg" | "acg" | "eacg" | "all";
+type WealthChannel = "private_wealth" | "retail_wealth";
+type WealthUnit = "private_bank" | "private_client" | "affluent" | "emerging_affluent" | "all";
 type Domain =
   | "business_shape"
   | "business_momentum"
@@ -182,11 +182,11 @@ function resolveScope(args: {
 }): ScopeArgs {
   const clientGroup = args.clientGroup ?? "all";
   const countryCode =
-    args.countryCode ?? (clientGroup === "eacg" ? ("GROUP" as const) : ("MY" as const));
+    args.countryCode ?? (clientGroup === "emerging_affluent" ? ("GROUP" as const) : ("MY" as const));
   return {
     countryCode,
-    segment: args.segment ?? "pfs",
-    periodKey: args.periodKey ?? DEFAULT_PFS_PERIOD_KEY,
+    segment: args.segment ?? "personal_banking",
+    periodKey: args.periodKey ?? DEFAULT_PERSONAL_BANKING_PERIOD_KEY,
     periodType: args.periodType ?? "ytd",
     clientGroup,
     scenario: args.scenario ?? "actual",
@@ -230,7 +230,7 @@ async function factsForCountry(
 
   if (scope.clientGroup === "all") return rows;
 
-  // Only MY has explicit ACG/EACG/HNW facts; other markets must not fall back to all-book.
+  // Only MY has explicit Affluent/Emerging Affluent/HNW facts; other markets must not fall back to all-book.
   if (countryCode !== "MY") return rows;
 
   const baselineRows = await ctx.db
@@ -368,7 +368,7 @@ async function getDomainRows(ctx: QueryCtx, scope: ScopeArgs, domain: Domain) {
   });
 
   return {
-    asOf: facts[0]?.asOf ?? DEFAULT_PFS_AS_OF,
+    asOf: facts[0]?.asOf ?? DEFAULT_PERSONAL_BANKING_AS_OF,
     rows,
   };
 }
@@ -427,13 +427,13 @@ export const getMomentum = query({
   },
 });
 
-function dedupeEacgWealthRows<T extends { metricKey: string }>(
+function dedupeEmergingAffluentWealthRows<T extends { metricKey: string }>(
   rows: T[],
   clientGroup: ClientGroup,
 ): T[] {
-  if (clientGroup !== "eacg") return rows;
-  const hasEacgMetrics = rows.some((row) => row.metricKey.startsWith("eacg_"));
-  if (!hasEacgMetrics) return rows;
+  if (clientGroup !== "emerging_affluent") return rows;
+  const hasEmergingAffluentMetrics = rows.some((row) => row.metricKey.startsWith("emerging_affluent_"));
+  if (!hasEmergingAffluentMetrics) return rows;
   return rows.filter((row) => row.metricKey !== "fees_total");
 }
 
@@ -443,40 +443,40 @@ export const getWealthMetrics = query({
   handler: async (ctx, args) => {
     const scope = resolveScope(args);
     const result = await getDomainRowsWithFilter(ctx, scope, "wealth", (row) => {
-      if (row.wealthChannel === "gpfs") return true;
-      // Legacy PFS wealth rows may not yet carry wealthChannel tags.
+      if (row.wealthChannel === "retail_wealth") return true;
+      // Legacy Personal Banking wealth rows may not yet carry wealthChannel tags.
       return (
-        row.segment === "pfs" &&
+        row.segment === "personal_banking" &&
         (row.clientGroup === "all" ||
-          row.clientGroup === "acg" ||
-          row.clientGroup === "eacg")
+          row.clientGroup === "affluent" ||
+          row.clientGroup === "emerging_affluent")
       );
     });
-    const rows = dedupeEacgWealthRows(result.rows, scope.clientGroup);
+    const rows = dedupeEmergingAffluentWealthRows(result.rows, scope.clientGroup);
     return { ...scope, asOf: result.asOf, rows };
   },
 });
 
-export const getGpbWealthMetrics = query({
+export const getPrivateWealthMetrics = query({
   args: {
     countryCode: v.optional(countryCodeValidator),
     periodKey: v.optional(v.string()),
     periodType: v.optional(periodTypeValidator),
     scenario: v.optional(scenarioValidator),
-    wealthUnit: v.optional(gpbWealthUnitValidator),
+    wealthUnit: v.optional(privateWealthUnitValidator),
   },
-  returns: gpbWealthResultValidator,
+  returns: privateWealthResultValidator,
   handler: async (ctx, args) => {
     const countryCode: Country = args.countryCode ?? "GROUP";
     const scope = resolveScope({
       countryCode,
       segment: "private_banking",
-      periodKey: args.periodKey ?? DEFAULT_GPB_PERIOD_KEY,
+      periodKey: args.periodKey ?? DEFAULT_PRIVATE_WEALTH_PERIOD_KEY,
       periodType: args.periodType,
       clientGroup: "all",
       scenario: args.scenario,
     });
-    const requestedUnit: "pb" | "pcg" | "all" = args.wealthUnit ?? "all";
+    const requestedUnit: "private_bank" | "private_client" | "all" = args.wealthUnit ?? "all";
     const definitions = await domainDefinitions(ctx, "wealth");
     const facts = await ctx.db
       .query("facts")
@@ -492,7 +492,7 @@ export const getGpbWealthMetrics = query({
 
     const filteredFacts = facts.filter((row) => {
       if (!definitions.some((d) => d.metricKey === row.metricKey)) return false;
-      if (row.wealthChannel !== "gpb") return false;
+      if (row.wealthChannel !== "private_wealth") return false;
       if (requestedUnit === "all") return row.wealthUnit === "all";
       return row.wealthUnit === requestedUnit;
     });
@@ -523,8 +523,8 @@ export const getGpbWealthMetrics = query({
       periodKey: scope.periodKey,
       periodType: scope.periodType,
       scenario: scope.scenario,
-      asOf: filteredFacts[0]?.asOf ?? DEFAULT_GPB_AS_OF,
-      wealthChannel: "gpb" as const,
+      asOf: filteredFacts[0]?.asOf ?? DEFAULT_PRIVATE_WEALTH_AS_OF,
+      wealthChannel: "private_wealth" as const,
       wealthUnit: requestedUnit,
       rows,
     };

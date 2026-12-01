@@ -14,11 +14,11 @@ export type StrategicPriorityId =
   | "credit_quality"
   | "customer_acquisition";
 
-/** PFS customer groups — speak ACG/EACG in prompts; query data via linkedDataSegments */
-export type PfsCustomerGroupId = "acg" | "eacg";
+/** Personal Banking customer groups — speak Affluent/Emerging Affluent in prompts; query data via linkedDataSegments */
+export type PersonalBankingCustomerGroupId = "affluent" | "emerging_affluent";
 
-export interface PfsCustomerGroup {
-  id: PfsCustomerGroupId;
+export interface PersonalBankingCustomerGroup {
+  id: PersonalBankingCustomerGroupId;
   label: string;
   fullName: string;
   description: string;
@@ -140,7 +140,7 @@ export const STRATEGIC_PRIORITIES: StrategicPriority[] = [
     id: "product_relationship_depth",
     label: "Single-to-multi product conversion",
     description:
-      "Convert single-product customers to main-bank, multi-product relationships — core PFS revenue driver across ACG and EACG.",
+      "Convert single-product customers to main-bank, multi-product relationships — core Personal Banking revenue driver across Affluent and Emerging Affluent.",
     linkedMetrics: [
       "cross_sell_rate",
       "casa_growth_pct",
@@ -178,11 +178,11 @@ export const STRATEGIC_PRIORITIES: StrategicPriority[] = [
   },
 ];
 
-/** PFS customer group definitions — Jordan owns ACG/EACG strategy */
-export const PFS_CUSTOMER_GROUPS: PfsCustomerGroup[] = [
+/** Personal Banking customer group definitions — Jordan owns Affluent/Emerging Affluent strategy */
+export const PERSONAL_BANKING_CUSTOMER_GROUPS: PersonalBankingCustomerGroup[] = [
   {
-    id: "acg",
-    label: "ACG",
+    id: "affluent",
+    label: "Affluent",
     fullName: "Affluent Client Group",
     description:
       "Established affluent customers seeking holistic wealth and banking across ASEAN.",
@@ -203,8 +203,8 @@ export const PFS_CUSTOMER_GROUPS: PfsCustomerGroup[] = [
     ],
   },
   {
-    id: "eacg",
-    label: "EACG",
+    id: "emerging_affluent",
+    label: "Emerging Affluent",
     fullName: "Emerging Affluent Client Group",
     description:
       "Mass and emerging affluent customers with meaningful deepening headroom.",
@@ -226,19 +226,19 @@ export const PFS_CUSTOMER_GROUPS: PfsCustomerGroup[] = [
   },
 ];
 
-/** Map PFS group labels to underlying data segment codes for tool queries */
-export const PFS_GROUP_TO_DATA_SEGMENTS: Record<
-  PfsCustomerGroupId,
+/** Map Personal Banking group labels to underlying data segment codes for tool queries */
+export const PERSONAL_BANKING_GROUP_TO_DATA_SEGMENTS: Record<
+  PersonalBankingCustomerGroupId,
   SegmentCode[]
 > = Object.fromEntries(
-  PFS_CUSTOMER_GROUPS.map((g) => [g.id, g.linkedDataSegments]),
-) as Record<PfsCustomerGroupId, SegmentCode[]>;
+  PERSONAL_BANKING_CUSTOMER_GROUPS.map((g) => [g.id, g.linkedDataSegments]),
+) as Record<PersonalBankingCustomerGroupId, SegmentCode[]>;
 
-export function resolvePfsGroupSegments(
-  group?: PfsCustomerGroupId | null,
+export function resolvePersonalBankingGroupSegments(
+  group?: PersonalBankingCustomerGroupId | null,
 ): SegmentCode[] | null {
   if (!group) return null;
-  return PFS_GROUP_TO_DATA_SEGMENTS[group] ?? null;
+  return PERSONAL_BANKING_GROUP_TO_DATA_SEGMENTS[group] ?? null;
 }
 
 /** Per-persona KPI hierarchy — reorder arrays to change what BEAT surfaces first */
@@ -261,8 +261,8 @@ export const PERSONA_KPI_HIERARCHY: Record<PersonaId, PersonaKpiHierarchy> = {
       "cost_efficiency",
     ],
   },
-  pfs: {
-    personaId: "pfs",
+  personal_banking: {
+    personaId: "personal_banking",
     primary: [
       "cross_sell_rate",
       "casa_growth_pct",
@@ -402,13 +402,13 @@ export const DRIVER_TREES: DriverTree[] = [
   },
   {
     id: "single_to_multi_product",
-    rootOutcome: "Cross-sell rate below plan (EACG/ACG)",
+    rootOutcome: "Cross-sell rate below plan (Emerging Affluent/Affluent)",
     chain: [
       {
         cause: "Cards-only or single-product customers not migrated",
         effect: "Low products-per-customer; revenue per customer lags",
         levers: [
-          "EACG relationship-deepening campaign",
+          "Emerging Affluent relationship-deepening campaign",
           "Payroll linkage offers",
           "Main-bank bundle pricing",
         ],
@@ -417,7 +417,7 @@ export const DRIVER_TREES: DriverTree[] = [
         cause: "Value proposition still transactional vs advisory",
         effect: "Weak main-bank primacy; competitor wallet share",
         levers: [
-          "ACG wealth advisory cross-sell",
+          "Affluent wealth advisory cross-sell",
           "RM outreach on product gaps",
           "Lifestyle privilege activation",
         ],
@@ -434,7 +434,7 @@ export const DRIVER_TREES: DriverTree[] = [
   },
   {
     id: "cards_only_to_deposits",
-    rootOutcome: "CASA growth miss in EACG",
+    rootOutcome: "CASA growth miss in Emerging Affluent",
     chain: [
       {
         cause: "High cards spend without salary crediting",
@@ -446,7 +446,7 @@ export const DRIVER_TREES: DriverTree[] = [
       },
       {
         cause: "Deposit rates uncompetitive for emerging affluent",
-        effect: "EACG customers park liquidity elsewhere",
+        effect: "Emerging Affluent customers park liquidity elsewhere",
         levers: ["Promotional CASA tiers", "TMRW digital CASA onboarding"],
       },
       {
@@ -491,7 +491,7 @@ export const DRIVER_TREES: DriverTree[] = [
   },
   {
     id: "pb_flow_capture",
-    rootOutcome: "PB AUM flows below plan (Singapore)",
+    rootOutcome: "Private Bank AUM flows below plan (Singapore)",
     chain: [
       {
         cause: "Portfolio pitch cadence below peer private banks",
@@ -510,11 +510,11 @@ export const DRIVER_TREES: DriverTree[] = [
         ],
       },
       {
-        cause: "SG PB market share flat vs #3 target",
+        cause: "SG Private Bank market share flat vs #3 target",
         effect: "Revenue and AUM growth trail plan",
         levers: [
           "Competitive win-back on maturing deposits",
-          "Referral programme with ACG affluent upgrade path",
+          "Referral programme with Affluent upgrade path",
         ],
       },
     ],
@@ -533,7 +533,7 @@ export const ACTION_PLAYBOOKS: PlaybookTemplate[] = [
       "Launch segment-targeted CASA campaign (mass payroll, affluent tier-up)",
       "Review promotional tier sunset dates and renewal offers",
     ],
-    ownerHint: "PFS / Country Treasurer + Marketing",
+    ownerHint: "Personal Banking / Country Treasurer + Marketing",
   },
   {
     id: "nii_behind_plan",
@@ -545,7 +545,7 @@ export const ACTION_PLAYBOOKS: PlaybookTemplate[] = [
       "Cross-check CASA funding and loan pricing moves in last 30 days",
       "Escalate to country pricing committee if margin bps above peer band",
     ],
-    ownerHint: "PFS / Credit / Country ALCO",
+    ownerHint: "Personal Banking / Credit / Country ALCO",
   },
   {
     id: "digital_lag",
@@ -583,7 +583,7 @@ export const ACTION_PLAYBOOKS: PlaybookTemplate[] = [
       "Refresh early delinquency watchlist by product and city tier",
       "Hold vs ease decision with explicit risk-return guardrails",
     ],
-    ownerHint: "PFS Credit + Country Risk",
+    ownerHint: "Personal Banking Credit + Country Risk",
   },
   {
     id: "churn_elevated",
@@ -598,8 +598,8 @@ export const ACTION_PLAYBOOKS: PlaybookTemplate[] = [
     ownerHint: "Marketing + Private Banking",
   },
   {
-    id: "eacg_relationship_depth",
-    trigger: "EACG cross-sell or relationship depth lag",
+    id: "emerging_affluent_relationship_depth",
+    trigger: "Emerging Affluent cross-sell or relationship depth lag",
     metrics: ["cross_sell_rate", "casa_growth_pct", "net_new_customers"],
     conditions: [
       "Mass segment cross-sell below plan or relationship depth stagnates",
@@ -609,28 +609,28 @@ export const ACTION_PLAYBOOKS: PlaybookTemplate[] = [
       "Sequence 30/60/90-day main-bank nudges for new customer cohorts",
       "Bundle fee waivers for CASA + card combo in MY, TH, ID, VN",
     ],
-    ownerHint: "Jordan (PFS) + Sam (Marketing)",
+    ownerHint: "Jordan (Personal Banking) + Sam (Marketing)",
   },
   {
-    id: "acg_wealth_cross_sell",
-    trigger: "ACG relationship depth below plan",
+    id: "affluent_wealth_cross_sell",
+    trigger: "Affluent relationship depth below plan",
     metrics: ["cross_sell_rate", "nps", "revenue_sgd_m"],
     conditions: [
       "Affluent cross-sell below plan or wealth product penetration soft",
     ],
     actions: [
-      "Activate ACG wealth advisory cross-sell — ASEAN banking + lifestyle privileges",
+      "Activate Affluent wealth advisory cross-sell — ASEAN banking + lifestyle privileges",
       "RM coverage review for single-product affluent balances",
       "Tier-up affluent clients with privilege benefits and wealth onboarding",
     ],
-    ownerHint: "Jordan (PFS) + Morgan (Private Banking)",
+    ownerHint: "Jordan (Personal Banking) + Morgan (Private Banking)",
   },
   {
     id: "pb_portfolio_pitch",
-    trigger: "PB AUM flows or cross-sell soft",
+    trigger: "Private Bank AUM flows or cross-sell soft",
     metrics: ["cross_sell_rate", "revenue_sgd_m", "nii_sgd_m"],
     conditions: [
-      "Privilege segment cross-sell below plan or SG PB flow capture lagging",
+      "Privilege segment cross-sell below plan or SG Private Bank flow capture lagging",
     ],
     actions: [
       "Run SG portfolio pitch blitz with CIO house-view products",
@@ -713,22 +713,22 @@ const METRIC_DRIVER_TREE_IDS: Partial<Record<MetricKey, string[]>> = {
 };
 
 const PERSONA_STRATEGY_EMPHASIS: Partial<Record<PersonaId, string>> = {
-  pfs: `Jordan (PFS) lens — own ACG and EACG:
+  personal_banking: `Jordan (Personal Banking) lens — own Affluent and Emerging Affluent:
 - Lead with single-to-multi-product conversion and value proposition transformation.
-- Speak ACG/EACG in answers; when querying segments, map ACG → affluent/privilege data, EACG → mass data.
+- Speak Affluent/Emerging Affluent in answers; when querying segments, map Affluent → affluent/privilege data, Emerging Affluent → mass data.
 - Malaysia Apr-2026 YTD anchors: total income 561.7m, net profit 148.2m, CIR 69.3%.
 - Balance sheet momentum focus: deposits 61.8B (CASA 19.7B, 32%), AUM 81.3B, external NIM 2.04%.
-- Wealth + cards focus: wealth fees 118.2m (ACG 94.8m), cards net fees 31.6m vs 42.7m budget.
-- Tie CASA/NIM and cross-sell misses to EACG cards-to-deposits and ACG wealth advisory playbooks.`,
+- Wealth + cards focus: wealth fees 118.2m (Affluent 94.8m), cards net fees 31.6m vs 42.7m budget.
+- Tie CASA/NIM and cross-sell misses to Emerging Affluent cards-to-deposits and Affluent wealth advisory playbooks.`,
   private_banking: `Morgan (Private Banking) lens:
 - Strategic goal: become 3rd largest private bank in Singapore.
-- Lead with GPB metrics only: PB + PCG AUM flow capture, portfolio pitching, and CIO product uptake.
-- Treat PCG as a private-banking book within GPB (not the same as privilege/ACG).
-- Partner with Jordan on ACG affluent upgrade path; focus on SG market share and idle-cash conversion.`,
+- Lead with Private Wealth metrics only: Private Bank + Private Client AUM flow capture, portfolio pitching, and CIO product uptake.
+- Treat Private Client as a private-banking book within Private Wealth (not the same as privilege/Affluent).
+- Partner with Jordan on Affluent upgrade path; focus on SG market share and idle-cash conversion.`,
   marketing: `Sam (Marketing) lens:
 - Regional push: grow digital-only customers beyond Singapore across ASEAN (MY, TH, ID, VN).
 - Lead with digital adoption gaps by country, segment campaigns, and cross-sell activation.
-- Support EACG relationship-deepening journeys and ACG engagement; rebalance spend from SG-heavy baselines when data shows ASEAN lag.`,
+- Support Emerging Affluent relationship-deepening journeys and Affluent engagement; rebalance spend from SG-heavy baselines when data shows ASEAN lag.`,
 };
 
 export function getDriverTreesForMetric(metric: MetricKey): DriverTree[] {
@@ -741,8 +741,8 @@ export function getPlaybooksForMetric(metric: MetricKey): PlaybookTemplate[] {
   return ACTION_PLAYBOOKS.filter((pb) => pb.metrics.includes(metric));
 }
 
-function formatPfsCustomerGroups(): string {
-  return PFS_CUSTOMER_GROUPS.map(
+function formatPersonalBankingCustomerGroups(): string {
+  return PERSONAL_BANKING_CUSTOMER_GROUPS.map(
     (g) =>
       `- ${g.label} (${g.fullName}): ${g.valueProposition} | Data segments: ${g.linkedDataSegments.join(", ")} | Goals: ${g.conversionGoals[0]}`,
   ).join("\n");
@@ -750,16 +750,16 @@ function formatPfsCustomerGroups(): string {
 
 function playbooksForPersona(personaId: PersonaId): PlaybookTemplate[] {
   const personaPlaybookIds: Partial<Record<PersonaId, string[]>> = {
-    pfs: [
-      "eacg_relationship_depth",
-      "acg_wealth_cross_sell",
+    personal_banking: [
+      "emerging_affluent_relationship_depth",
+      "affluent_wealth_cross_sell",
       "casa_behind_plan",
       "nii_behind_plan",
     ],
-    private_banking: ["pb_portfolio_pitch", "acg_wealth_cross_sell", "churn_elevated"],
+    private_banking: ["pb_portfolio_pitch", "affluent_wealth_cross_sell", "churn_elevated"],
     marketing: [
       "asean_digital_push",
-      "eacg_relationship_depth",
+      "emerging_affluent_relationship_depth",
       "digital_lag",
       "churn_elevated",
     ],
@@ -798,9 +798,9 @@ export function buildBusinessContextPrompt(personaId: PersonaId): string {
     .map((pb) => `When ${pb.trigger}: ${pb.actions[0]}`)
     .join("\n");
 
-  const pfsGroupsBlock =
-    personaId === "pfs" || personaId === "marketing" || personaId === "private_banking"
-      ? `\nPFS customer groups (use ACG/EACG labels in prose; query underlying segments in tools):\n${formatPfsCustomerGroups()}\n`
+  const personalBankingGroupsBlock =
+    personaId === "personal_banking" || personaId === "marketing" || personaId === "private_banking"
+      ? `\nPersonal Banking customer groups (use Affluent/Emerging Affluent labels in prose; query underlying segments in tools):\n${formatPersonalBankingCustomerGroups()}\n`
       : "";
 
   const personaEmphasis = PERSONA_STRATEGY_EMPHASIS[personaId]
@@ -809,17 +809,17 @@ export function buildBusinessContextPrompt(personaId: PersonaId): string {
 
   return `## Business strategy context (Apex ASEAN Retail)
 
-Cross-cutting PFS revenue driver: convert single-product → main-bank / multi-product customers and transform the customer value proposition.
+Cross-cutting Personal Banking revenue driver: convert single-product → main-bank / multi-product customers and transform the customer value proposition.
 
 Wealth taxonomy (locked):
-- GPFS = existing PFS wealth (ACG/EACG transactors with investment/insurance/treasury).
-- GPB = PB + PCG private banking book.
-- GPB and GPFS are mutually exclusive; group wealth = GPB + GPFS with no double-counting.
-- PCG is not "privilege"; privilege remains the affluent/ACG client group.
+- Retail Wealth = existing Personal Banking wealth (Affluent/Emerging Affluent transactors with investment/insurance/treasury).
+- Private Wealth = Private Bank + Private Client private banking book.
+- Private Wealth and Retail Wealth are mutually exclusive; group wealth = Private Wealth + Retail Wealth with no double-counting.
+- Private Client is not "privilege"; privilege remains the affluent client group.
 
 Strategic priorities for this lens:
 ${priorityLines}
-${pfsGroupsBlock}${personaEmphasis}
+${personalBankingGroupsBlock}${personaEmphasis}
 KPI hierarchy — rank insights in this order:
 ${kpiLines}
 

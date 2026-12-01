@@ -31,7 +31,7 @@ const SUGGESTED_PROMPTS: Record<PersonaId, string[]> = {
     "What is it caused by?",
     "How do we solve it?",
   ],
-  pfs: [
+  personal_banking: [
     "Why is SG CASA behind plan?",
     "What is causing the deposits miss?",
     "How do we solve the SG deposits gap?",

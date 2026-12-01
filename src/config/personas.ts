@@ -1,6 +1,6 @@
 export type PersonaId =
   | "group"
-  | "pfs"
+  | "personal_banking"
   | "private_banking"
   | "marketing"
   | "operations"
@@ -22,20 +22,20 @@ export const PERSONAS: Record<PersonaId, Persona> = {
     description: "Full ASEAN retail performance and cross-country view",
     commandAliases: ["alex", "group"],
   },
-  pfs: {
-    id: "pfs",
+  personal_banking: {
+    id: "personal_banking",
     name: "Jordan",
     title: "Consumer Banking Head",
     description:
-      "ACG/EACG strategy, single-to-multi-product relationships, deposits, cards economics, and lending",
-    commandAliases: ["jordan", "pfs"],
+      "Affluent/Emerging Affluent strategy, single-to-multi-product relationships, deposits, cards economics, and lending",
+    commandAliases: ["jordan", "personal", "personal_banking"],
   },
   private_banking: {
     id: "private_banking",
     name: "Morgan",
     title: "Private Banking Head",
     description:
-      "#3 private bank in Singapore, GPB (PB + PCG) AUM flows, and CIO product penetration",
+      "#3 private bank in Singapore, Private Wealth (Private Bank + Private Client) AUM flows, and CIO product penetration",
     commandAliases: ["morgan", "morgan", "morgan", "private", "pb"],
   },
   marketing: {

@@ -35,7 +35,7 @@ families:
 | Plan variance | `mart_performance_vs_plan` | `*_budget`, `*_variance`, `*_plan_attainment_pct` |
 | Data freshness | `mart_data_freshness` | `observation_count`, `stub_observation_count`, `stub_coverage_pct` |
 
-Out of scope for Phase 1: wealth (GPB/GPFS drilldowns), NIM, credit costs,
+Out of scope for Phase 1: wealth (Private Wealth/Retail Wealth drilldowns), NIM, credit costs,
 performance/customer/pricing/operational tables, narratives.
 
 ## Semantics that must not drift
@@ -100,7 +100,7 @@ release track, the same YAML parses on any dbt ≥ 1.9.
 
 ## Later phases (not built yet)
 
-- Wealth drilldowns (GPB/GPFS, ACG/EACG fee trees) as their own semantic
+- Wealth drilldowns (Private Wealth/Retail Wealth, Affluent/Emerging Affluent fee trees) as their own semantic
   models; the exclusivity tests in `dbt/tests/` already guard the taxonomy.
 - Incremental sync (Convex → Neon CDC instead of full refresh).
 - Switching agent tools to the SL behind `USE_DBT_SEMANTIC_LAYER=true` after

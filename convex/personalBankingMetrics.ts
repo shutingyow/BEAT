@@ -2,7 +2,7 @@ export {
   getBusinessShape,
   getMomentum,
   getWealthMetrics,
-  getGpbWealthMetrics,
+  getPrivateWealthMetrics,
   getDepositNim,
   getLoanNim,
   getCreditCosts,

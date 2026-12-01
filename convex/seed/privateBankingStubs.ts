@@ -1,8 +1,8 @@
 import { mutation } from "../_generated/server";
 import { v } from "convex/values";
 
-type WealthUnit = "pb" | "pcg" | "all";
-type WealthChannel = "gpb" | "gpfs";
+type WealthUnit = "private_bank" | "private_client" | "all";
+type WealthChannel = "private_wealth" | "retail_wealth";
 type Segment = "private_banking" | "group";
 
 interface WealthSeedRow {
@@ -20,14 +20,14 @@ interface WealthSeedRow {
 const AS_OF = "2026-03-31";
 const PERIOD_KEY = "2026-03";
 
-const GPB_SEGMENT: Segment = "private_banking";
+const PRIVATE_BANKING_SEGMENT: Segment = "private_banking";
 const GROUP_SEGMENT: Segment = "group";
 
 const rows: WealthSeedRow[] = [
-  // GPB Wealth (GROUP, synthetic demo Q1 Mar run-rate; PB + PCG). All figures invented.
+  // Private Wealth (GROUP, synthetic demo Q1 Mar run-rate; Private Bank + Private Client). All figures invented.
   {
-    segment: GPB_SEGMENT,
-    wealthChannel: "gpb",
+    segment: PRIVATE_BANKING_SEGMENT,
+    wealthChannel: "private_wealth",
     metricKey: "fees_total",
     label: "Wealth fees total",
     unit: "lcy_m",
@@ -37,30 +37,30 @@ const rows: WealthSeedRow[] = [
     priorYtd: 135.5,
   },
   {
-    segment: GPB_SEGMENT,
-    wealthChannel: "gpb",
+    segment: PRIVATE_BANKING_SEGMENT,
+    wealthChannel: "private_wealth",
     metricKey: "fees_total",
     label: "Wealth fees total",
     unit: "lcy_m",
-    wealthUnit: "pb",
+    wealthUnit: "private_bank",
     actual: 80.6,
     budget: 79.2,
     priorYtd: 71.0,
   },
   {
-    segment: GPB_SEGMENT,
-    wealthChannel: "gpb",
+    segment: PRIVATE_BANKING_SEGMENT,
+    wealthChannel: "private_wealth",
     metricKey: "fees_total",
     label: "Wealth fees total",
     unit: "lcy_m",
-    wealthUnit: "pcg",
+    wealthUnit: "private_client",
     actual: 62.2,
     budget: 68.9,
     priorYtd: 64.5,
   },
   {
-    segment: GPB_SEGMENT,
-    wealthChannel: "gpb",
+    segment: PRIVATE_BANKING_SEGMENT,
+    wealthChannel: "private_wealth",
     metricKey: "fees_transactional",
     label: "Transactional fees",
     unit: "lcy_m",
@@ -70,30 +70,30 @@ const rows: WealthSeedRow[] = [
     priorYtd: 110.8,
   },
   {
-    segment: GPB_SEGMENT,
-    wealthChannel: "gpb",
+    segment: PRIVATE_BANKING_SEGMENT,
+    wealthChannel: "private_wealth",
     metricKey: "fees_transactional",
     label: "Transactional fees",
     unit: "lcy_m",
-    wealthUnit: "pb",
+    wealthUnit: "private_bank",
     actual: 66.1,
     budget: 63.4,
     priorYtd: 57.0,
   },
   {
-    segment: GPB_SEGMENT,
-    wealthChannel: "gpb",
+    segment: PRIVATE_BANKING_SEGMENT,
+    wealthChannel: "private_wealth",
     metricKey: "fees_transactional",
     label: "Transactional fees",
     unit: "lcy_m",
-    wealthUnit: "pcg",
+    wealthUnit: "private_client",
     actual: 51.8,
     budget: 59.6,
     priorYtd: 53.8,
   },
   {
-    segment: GPB_SEGMENT,
-    wealthChannel: "gpb",
+    segment: PRIVATE_BANKING_SEGMENT,
+    wealthChannel: "private_wealth",
     metricKey: "fees_recurring",
     label: "Recurring fees",
     unit: "lcy_m",
@@ -103,30 +103,30 @@ const rows: WealthSeedRow[] = [
     priorYtd: 24.7,
   },
   {
-    segment: GPB_SEGMENT,
-    wealthChannel: "gpb",
+    segment: PRIVATE_BANKING_SEGMENT,
+    wealthChannel: "private_wealth",
     metricKey: "fees_recurring",
     label: "Recurring fees",
     unit: "lcy_m",
-    wealthUnit: "pb",
+    wealthUnit: "private_bank",
     actual: 14.5,
     budget: 15.8,
     priorYtd: 14.0,
   },
   {
-    segment: GPB_SEGMENT,
-    wealthChannel: "gpb",
+    segment: PRIVATE_BANKING_SEGMENT,
+    wealthChannel: "private_wealth",
     metricKey: "fees_recurring",
     label: "Recurring fees",
     unit: "lcy_m",
-    wealthUnit: "pcg",
+    wealthUnit: "private_client",
     actual: 10.4,
     budget: 9.3,
     priorYtd: 10.7,
   },
   {
-    segment: GPB_SEGMENT,
-    wealthChannel: "gpb",
+    segment: PRIVATE_BANKING_SEGMENT,
+    wealthChannel: "private_wealth",
     metricKey: "aum_total",
     label: "AUM total",
     unit: "lcy_b",
@@ -136,30 +136,30 @@ const rows: WealthSeedRow[] = [
     priorYtd: 80.9,
   },
   {
-    segment: GPB_SEGMENT,
-    wealthChannel: "gpb",
+    segment: PRIVATE_BANKING_SEGMENT,
+    wealthChannel: "private_wealth",
     metricKey: "aum_total",
     label: "AUM total",
     unit: "lcy_b",
-    wealthUnit: "pb",
+    wealthUnit: "private_bank",
     actual: 52.7,
     budget: 53.9,
     priorYtd: 50.2,
   },
   {
-    segment: GPB_SEGMENT,
-    wealthChannel: "gpb",
+    segment: PRIVATE_BANKING_SEGMENT,
+    wealthChannel: "private_wealth",
     metricKey: "aum_total",
     label: "AUM total",
     unit: "lcy_b",
-    wealthUnit: "pcg",
+    wealthUnit: "private_client",
     actual: 23.7,
     budget: 24.1,
     priorYtd: 30.7,
   },
   {
-    segment: GPB_SEGMENT,
-    wealthChannel: "gpb",
+    segment: PRIVATE_BANKING_SEGMENT,
+    wealthChannel: "private_wealth",
     metricKey: "invested_aum",
     label: "Invested AUM",
     unit: "lcy_b",
@@ -169,30 +169,30 @@ const rows: WealthSeedRow[] = [
     priorYtd: 41.8,
   },
   {
-    segment: GPB_SEGMENT,
-    wealthChannel: "gpb",
+    segment: PRIVATE_BANKING_SEGMENT,
+    wealthChannel: "private_wealth",
     metricKey: "invested_aum",
     label: "Invested AUM",
     unit: "lcy_b",
-    wealthUnit: "pb",
+    wealthUnit: "private_bank",
     actual: 31.8,
     budget: 32.4,
     priorYtd: 28.6,
   },
   {
-    segment: GPB_SEGMENT,
-    wealthChannel: "gpb",
+    segment: PRIVATE_BANKING_SEGMENT,
+    wealthChannel: "private_wealth",
     metricKey: "invested_aum",
     label: "Invested AUM",
     unit: "lcy_b",
-    wealthUnit: "pcg",
+    wealthUnit: "private_client",
     actual: 13.1,
     budget: 13.1,
     priorYtd: 13.2,
   },
   {
-    segment: GPB_SEGMENT,
-    wealthChannel: "gpb",
+    segment: PRIVATE_BANKING_SEGMENT,
+    wealthChannel: "private_wealth",
     metricKey: "invested_aum_pct",
     label: "Invested AUM %",
     unit: "pct",
@@ -202,30 +202,30 @@ const rows: WealthSeedRow[] = [
     priorYtd: 52,
   },
   {
-    segment: GPB_SEGMENT,
-    wealthChannel: "gpb",
+    segment: PRIVATE_BANKING_SEGMENT,
+    wealthChannel: "private_wealth",
     metricKey: "invested_aum_pct",
     label: "Invested AUM %",
     unit: "pct",
-    wealthUnit: "pb",
+    wealthUnit: "private_bank",
     actual: 60,
     budget: 60,
     priorYtd: 57,
   },
   {
-    segment: GPB_SEGMENT,
-    wealthChannel: "gpb",
+    segment: PRIVATE_BANKING_SEGMENT,
+    wealthChannel: "private_wealth",
     metricKey: "invested_aum_pct",
     label: "Invested AUM %",
     unit: "pct",
-    wealthUnit: "pcg",
+    wealthUnit: "private_client",
     actual: 55,
     budget: 54,
     priorYtd: 43,
   },
   {
-    segment: GPB_SEGMENT,
-    wealthChannel: "gpb",
+    segment: PRIVATE_BANKING_SEGMENT,
+    wealthChannel: "private_wealth",
     metricKey: "wealth_customers_k",
     label: "Wealth customers (k)",
     unit: "count",
@@ -235,30 +235,30 @@ const rows: WealthSeedRow[] = [
     priorYtd: 8200,
   },
   {
-    segment: GPB_SEGMENT,
-    wealthChannel: "gpb",
+    segment: PRIVATE_BANKING_SEGMENT,
+    wealthChannel: "private_wealth",
     metricKey: "wealth_customers_k",
     label: "Wealth customers (k)",
     unit: "count",
-    wealthUnit: "pb",
+    wealthUnit: "private_bank",
     actual: 3700,
     budget: 3800,
     priorYtd: 3500,
   },
   {
-    segment: GPB_SEGMENT,
-    wealthChannel: "gpb",
+    segment: PRIVATE_BANKING_SEGMENT,
+    wealthChannel: "private_wealth",
     metricKey: "wealth_customers_k",
     label: "Wealth customers (k)",
     unit: "count",
-    wealthUnit: "pcg",
+    wealthUnit: "private_client",
     actual: 4900,
     budget: 5100,
     priorYtd: 4700,
   },
   {
-    segment: GPB_SEGMENT,
-    wealthChannel: "gpb",
+    segment: PRIVATE_BANKING_SEGMENT,
+    wealthChannel: "private_wealth",
     metricKey: "rm_hc",
     label: "RM headcount",
     unit: "count",
@@ -268,30 +268,30 @@ const rows: WealthSeedRow[] = [
     priorYtd: 249,
   },
   {
-    segment: GPB_SEGMENT,
-    wealthChannel: "gpb",
+    segment: PRIVATE_BANKING_SEGMENT,
+    wealthChannel: "private_wealth",
     metricKey: "rm_hc",
     label: "RM headcount",
     unit: "count",
-    wealthUnit: "pb",
+    wealthUnit: "private_bank",
     actual: 142,
     budget: 144,
     priorYtd: 137,
   },
   {
-    segment: GPB_SEGMENT,
-    wealthChannel: "gpb",
+    segment: PRIVATE_BANKING_SEGMENT,
+    wealthChannel: "private_wealth",
     metricKey: "rm_hc",
     label: "RM headcount",
     unit: "count",
-    wealthUnit: "pcg",
+    wealthUnit: "private_client",
     actual: 104,
     budget: 114,
     priorYtd: 112,
   },
   {
-    segment: GPB_SEGMENT,
-    wealthChannel: "gpb",
+    segment: PRIVATE_BANKING_SEGMENT,
+    wealthChannel: "private_wealth",
     metricKey: "revenue_per_rm_tr_k",
     label: "Revenue per RM (transactional + recurring) (k)",
     unit: "count",
@@ -301,30 +301,30 @@ const rows: WealthSeedRow[] = [
     priorYtd: 544,
   },
   {
-    segment: GPB_SEGMENT,
-    wealthChannel: "gpb",
+    segment: PRIVATE_BANKING_SEGMENT,
+    wealthChannel: "private_wealth",
     metricKey: "revenue_per_rm_tr_k",
     label: "Revenue per RM (transactional + recurring) (k)",
     unit: "count",
-    wealthUnit: "pb",
+    wealthUnit: "private_bank",
     actual: 568,
     budget: 550,
     priorYtd: 518,
   },
   {
-    segment: GPB_SEGMENT,
-    wealthChannel: "gpb",
+    segment: PRIVATE_BANKING_SEGMENT,
+    wealthChannel: "private_wealth",
     metricKey: "revenue_per_rm_tr_k",
     label: "Revenue per RM (transactional + recurring) (k)",
     unit: "count",
-    wealthUnit: "pcg",
+    wealthUnit: "private_client",
     actual: 598,
     budget: 604,
     priorYtd: 576,
   },
   {
-    segment: GPB_SEGMENT,
-    wealthChannel: "gpb",
+    segment: PRIVATE_BANKING_SEGMENT,
+    wealthChannel: "private_wealth",
     metricKey: "revenue_per_rm_txn_k",
     label: "Revenue per RM (transactional) (k)",
     unit: "count",
@@ -334,32 +334,32 @@ const rows: WealthSeedRow[] = [
     priorYtd: 445,
   },
   {
-    segment: GPB_SEGMENT,
-    wealthChannel: "gpb",
+    segment: PRIVATE_BANKING_SEGMENT,
+    wealthChannel: "private_wealth",
     metricKey: "revenue_per_rm_txn_k",
     label: "Revenue per RM (transactional) (k)",
     unit: "count",
-    wealthUnit: "pb",
+    wealthUnit: "private_bank",
     actual: 466,
     budget: 440,
     priorYtd: 416,
   },
   {
-    segment: GPB_SEGMENT,
-    wealthChannel: "gpb",
+    segment: PRIVATE_BANKING_SEGMENT,
+    wealthChannel: "private_wealth",
     metricKey: "revenue_per_rm_txn_k",
     label: "Revenue per RM (transactional) (k)",
     unit: "count",
-    wealthUnit: "pcg",
+    wealthUnit: "private_client",
     actual: 498,
     budget: 523,
     priorYtd: 480,
   },
 
-  // GPFS Wealth (GROUP, all-book, synthetic demo values)
+  // Retail Wealth (GROUP, all-book, synthetic demo values)
   {
     segment: GROUP_SEGMENT,
-    wealthChannel: "gpfs",
+    wealthChannel: "retail_wealth",
     metricKey: "fees_total",
     label: "Wealth fees total",
     unit: "lcy_m",
@@ -370,7 +370,7 @@ const rows: WealthSeedRow[] = [
   },
   {
     segment: GROUP_SEGMENT,
-    wealthChannel: "gpfs",
+    wealthChannel: "retail_wealth",
     metricKey: "fees_transactional",
     label: "Transactional fees",
     unit: "lcy_m",
@@ -381,7 +381,7 @@ const rows: WealthSeedRow[] = [
   },
   {
     segment: GROUP_SEGMENT,
-    wealthChannel: "gpfs",
+    wealthChannel: "retail_wealth",
     metricKey: "fees_recurring",
     label: "Recurring fees",
     unit: "lcy_m",
@@ -392,7 +392,7 @@ const rows: WealthSeedRow[] = [
   },
   {
     segment: GROUP_SEGMENT,
-    wealthChannel: "gpfs",
+    wealthChannel: "retail_wealth",
     metricKey: "aum_total",
     label: "AUM total",
     unit: "lcy_b",
@@ -403,7 +403,7 @@ const rows: WealthSeedRow[] = [
   },
   {
     segment: GROUP_SEGMENT,
-    wealthChannel: "gpfs",
+    wealthChannel: "retail_wealth",
     metricKey: "invested_aum",
     label: "Invested AUM",
     unit: "lcy_b",
@@ -414,7 +414,7 @@ const rows: WealthSeedRow[] = [
   },
   {
     segment: GROUP_SEGMENT,
-    wealthChannel: "gpfs",
+    wealthChannel: "retail_wealth",
     metricKey: "invested_aum_pct",
     label: "Invested AUM %",
     unit: "pct",
@@ -425,7 +425,7 @@ const rows: WealthSeedRow[] = [
   },
   {
     segment: GROUP_SEGMENT,
-    wealthChannel: "gpfs",
+    wealthChannel: "retail_wealth",
     metricKey: "wealth_customers_k",
     label: "Wealth customers (k)",
     unit: "count",
@@ -435,7 +435,7 @@ const rows: WealthSeedRow[] = [
   },
   {
     segment: GROUP_SEGMENT,
-    wealthChannel: "gpfs",
+    wealthChannel: "retail_wealth",
     metricKey: "rm_hc",
     label: "RM headcount",
     unit: "count",
@@ -446,7 +446,7 @@ const rows: WealthSeedRow[] = [
   },
 ];
 
-export const seedGpbStubs = mutation({
+export const seedPrivateBankingStubs = mutation({
   args: {},
   returns: v.object({
     inserted: v.number(),
@@ -456,16 +456,16 @@ export const seedGpbStubs = mutation({
   }),
   handler: async (ctx) => {
     const updatedAt = Date.now();
-    const existingGpBFacts = await ctx.db
+    const existingPrivateWealthFacts = await ctx.db
       .query("facts")
-      .withIndex("by_country_segment", (q) => q.eq("countryCode", "GROUP").eq("segment", GPB_SEGMENT))
+      .withIndex("by_country_segment", (q) => q.eq("countryCode", "GROUP").eq("segment", PRIVATE_BANKING_SEGMENT))
       .collect();
-    const existingGpfsGroupFacts = await ctx.db
+    const existingRetailWealthGroupFacts = await ctx.db
       .query("facts")
       .withIndex("by_country_segment", (q) => q.eq("countryCode", "GROUP").eq("segment", GROUP_SEGMENT))
       .collect();
-    const existingFacts = [...existingGpBFacts, ...existingGpfsGroupFacts].filter((row) => {
-      return row.wealthChannel === "gpb" || row.wealthChannel === "gpfs";
+    const existingFacts = [...existingPrivateWealthFacts, ...existingRetailWealthGroupFacts].filter((row) => {
+      return row.wealthChannel === "private_wealth" || row.wealthChannel === "retail_wealth";
     });
     for (const row of existingFacts) {
       await ctx.db.delete(row._id);
@@ -535,7 +535,7 @@ export const seedGpbStubs = mutation({
       inserted,
       deleted: existingFacts.length,
       asOf: AS_OF,
-      note: "Synthetic demo GROUP wealth facts seeded for GPB and GPFS channels.",
+      note: "Synthetic demo GROUP wealth facts seeded for Private Wealth and Retail Wealth channels.",
     };
   },
 });

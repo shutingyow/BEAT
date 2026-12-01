@@ -9,12 +9,12 @@
     "lint": "eslint",
     "telegram:poll": "node --env-file=.env.local scripts/telegram-poll.mjs",
     "convex:dev": "npx convex dev",
-    "convex:seed:my-pfs": "npx convex run seed/pfsMalaysia:seedPfsMalaysia",
-    "convex:seed:gpb-stubs": "npx convex run seed/gpbStubs:seedGpbStubs",
+    "convex:seed:my-personal-banking": "npx convex run seed/personalBankingMalaysia:seedPersonalBankingMalaysia",
+    "convex:seed:private-banking-stubs": "npx convex run seed/privateBankingStubs:seedPrivateBankingStubs",
     "convex:seed:asean-stubs": "npx convex run seed/aseanStubs:seedAseanStubs",
     "convex:seed:asean-proxy": "npx convex run seed/aseanProxy:seedAseanProxy",
-    "convex:seed:all": "npm run convex:seed:my-pfs && npm run convex:seed:gpb-stubs && npm run convex:seed:asean-stubs && npm run convex:seed:asean-proxy",
-    "convex:seed:all:prod": "npx convex run --prod seed/pfsMalaysia:seedPfsMalaysia && npx convex run --prod seed/gpbStubs:seedGpbStubs && npx convex run --prod seed/aseanStubs:seedAseanStubs && npx convex run --prod seed/aseanProxy:seedAseanProxy"
+    "convex:seed:all": "npm run convex:seed:my-personal-banking && npm run convex:seed:private-banking-stubs && npm run convex:seed:asean-stubs && npm run convex:seed:asean-proxy",
+    "convex:seed:all:prod": "npx convex run --prod seed/personalBankingMalaysia:seedPersonalBankingMalaysia && npx convex run --prod seed/privateBankingStubs:seedPrivateBankingStubs && npx convex run --prod seed/aseanStubs:seedAseanStubs && npx convex run --prod seed/aseanProxy:seedAseanProxy"
   },
   "dependencies": {
     "convex": "^1.41.0",

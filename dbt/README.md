@@ -21,7 +21,7 @@ dbt/
 │   ├── intermediate/           # int_facts_enriched (FX, provenance, YTD guards)
 │   ├── marts/                  # fct_financial_metric_observation, dims, 4 marts, time spine
 │   └── semantic_models/        # MetricFlow semantic model + Phase 1 metrics
-└── tests/                      # GPB/GPFS + ACG/EACG exclusivity
+└── tests/                      # Private Wealth/Retail Wealth + Affluent/Emerging Affluent exclusivity
 ```
 
 ## Data contracts (Phase 1)

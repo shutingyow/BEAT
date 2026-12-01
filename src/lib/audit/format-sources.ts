@@ -15,7 +15,6 @@ export function formatSourcesForExecutive(
     return "No prior-turn sources yet. Ask a question first, then run /sources.";
   }
 
-  const acronymState = { gpbExpanded: false, gpfsExpanded: false };
   const blocks = provenance.slice(0, 8).map((entry, index) => {
     const report = getReportDescriptor(entry.toolName);
     const metricLabels = formatMetricKeys(entry.metricKeys);
@@ -26,7 +25,7 @@ export function formatSourcesForExecutive(
 
     return [
       `${index + 1}. ${report.reportTitle}`,
-      `   Scope: ${formatScope(entry.scope, { currency: entry.currency, acronymState })}`,
+      `   Scope: ${formatScope(entry.scope, { currency: entry.currency })}`,
       `   Metrics: ${metricsLine || "Not specified"}`,
       `   Data origin: ${getSourceLabel(entry.source)}`,
       `   Freshness: ${getFreshnessLabel(entry.freshness)} · As-of ${entry.asOf}`,

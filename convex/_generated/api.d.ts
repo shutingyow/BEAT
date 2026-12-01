@@ -12,13 +12,14 @@ import type * as aseanProxy from "../aseanProxy.js";
 import type * as audit from "../audit.js";
 import type * as crons from "../crons.js";
 import type * as dashboardLinks from "../dashboardLinks.js";
+import type * as exportWarehouse from "../exportWarehouse.js";
 import type * as lib_provenance from "../lib/provenance.js";
 import type * as metrics from "../metrics.js";
-import type * as pfsMetrics from "../pfsMetrics.js";
+import type * as personalBankingMetrics from "../personalBankingMetrics.js";
 import type * as seed_aseanProxy from "../seed/aseanProxy.js";
 import type * as seed_aseanStubs from "../seed/aseanStubs.js";
-import type * as seed_gpbStubs from "../seed/gpbStubs.js";
-import type * as seed_pfsMalaysia from "../seed/pfsMalaysia.js";
+import type * as seed_privateBankingStubs from "../seed/privateBankingStubs.js";
+import type * as seed_personalBankingMalaysia from "../seed/personalBankingMalaysia.js";
 
 import type {
   ApiFromModules,
@@ -31,13 +32,14 @@ declare const fullApi: ApiFromModules<{
   audit: typeof audit;
   crons: typeof crons;
   dashboardLinks: typeof dashboardLinks;
+  exportWarehouse: typeof exportWarehouse;
   "lib/provenance": typeof lib_provenance;
   metrics: typeof metrics;
-  pfsMetrics: typeof pfsMetrics;
+  personalBankingMetrics: typeof personalBankingMetrics;
   "seed/aseanProxy": typeof seed_aseanProxy;
   "seed/aseanStubs": typeof seed_aseanStubs;
-  "seed/gpbStubs": typeof seed_gpbStubs;
-  "seed/pfsMalaysia": typeof seed_pfsMalaysia;
+  "seed/privateBankingStubs": typeof seed_privateBankingStubs;
+  "seed/personalBankingMalaysia": typeof seed_personalBankingMalaysia;
 }>;
 
 /**
