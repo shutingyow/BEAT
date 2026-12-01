@@ -68,7 +68,7 @@ git clone --mirror <old-remote> beat-mirror.git && cd beat-mirror.git
 # Build a private replacements file OUTSIDE the repo, one rule per line, e.g.:
 #   regex:\bOLD_BRAND\b==>Apex
 #   Old Person Name==>Alex
-#   /Users/<you>==><repo-root>
+#   <your-local-repo-path>==><repo-root>
 git filter-repo --replace-text ~/beat-replacements.txt
 # push only after reviewing `git log -p`, and only with explicit intent to force-push
 ```
