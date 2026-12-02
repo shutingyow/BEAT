@@ -4,6 +4,13 @@
 
 Built for demo and prototype use with synthetic ASEAN retail data across Singapore, Malaysia, Thailand, Indonesia, and Vietnam.
 
+<img width="603" height="1311" alt="IMG_3169" src="https://github.com/user-attachments/assets/b06ab70f-606c-4d66-abe7-6e43ab43cb39" />
+<img width="603" height="1311" alt="IMG_3170" src="https://github.com/user-attachments/assets/dee8a1c3-4be0-4a35-9d30-291106b589fb" />
+<img width="603" height="1311" alt="IMG_3171" src="https://github.com/user-attachments/assets/08def3b7-1b12-4285-b5cc-a5637a242e53" />
+<img width="603" height="1311" alt="IMG_3172" src="https://github.com/user-attachments/assets/fbdcff35-a02e-4bb7-9113-6be29718408a" />
+<img width="603" height="1311" alt="IMG_3173" src="https://github.com/user-attachments/assets/8303cef8-a217-430c-b43f-be0a8fbd1c6e" />
+
+
 > **Public demo disclaimer:** BEAT is an independent portfolio project. **Apex Retail Banking** is a fictional bank. All people, metrics, segments, and market data are synthetic and not affiliated with any real financial institution. Segment labels such as Personal Banking, Retail Wealth, Private Wealth, Affluent, and Emerging Affluent are fictional demo taxonomies. See [docs/public-demo-disclaimer.md](./docs/public-demo-disclaimer.md).
 
 ## Quick start
